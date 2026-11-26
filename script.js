@@ -39,92 +39,67 @@ const defaultBooks = [
    2. LOAD BOOKS FROM LOCAL STORAGE
 ========================================= */
 
-let books;
+let books = [];
 
-const savedBooks = localStorage.getItem("books");
+try {
+    const savedBooks = localStorage.getItem("libraryBooks");
 
-if (savedBooks !== null) {
+    books = savedBooks ? JSON.parse(savedBooks) : defaultBooks;
 
-    try {
-
-        const parsedBooks = JSON.parse(savedBooks);
-
-        if (Array.isArray(parsedBooks)) {
-            books = parsedBooks;
-        } else {
-            books = defaultBooks;
-        }
-
-    } catch (error) {
-
-        console.error("Unable to load saved books:", error);
-
+    if (!Array.isArray(books)) {
         books = defaultBooks;
     }
 
-} else {
-
+} catch (error) {
+    console.error("Error loading books:", error);
     books = defaultBooks;
 }
 
-
-// Make sure every book has a status.
-
+// Make sure every book has a status
 books.forEach(function(book) {
 
     if (!book.status) {
         book.status = "Available";
     }
 
+    if (!book.id) {
+        book.id = "book-" + Date.now() + "-" +
+                  Math.random().toString(36).slice(2, 9);
+    }
+
 });
 
-
-// Save the initial or updated book data.
-
-localStorage.setItem("books", JSON.stringify(books));
+// Save books with their new IDs
+localStorage.setItem("libraryBooks", JSON.stringify(books));
 
 
 /* =========================================
    3. SELECT HTML ELEMENTS
 ========================================= */
 
-// Book form elements
-
+// Add Book Form
 const bookForm = document.getElementById("bookForm");
 
-const bookTitleInput = document.getElementById("bookTitle");
+const bookTitle = document.getElementById("bookTitle");
+const bookAuthor = document.getElementById("bookAuthor");
+const bookISBN = document.getElementById("bookISBN");
+const bookCategory = document.getElementById("bookCategory");
 
-const bookAuthorInput = document.getElementById("bookAuthor");
-
-const bookISBNInput = document.getElementById("bookISBN");
-
-const bookCategoryInput = document.getElementById("bookCategory");
-
-
-// Search and filter elements
-
+// Search and Filter
 const bookSearch = document.getElementById("bookSearch");
-
 const categoryFilterSelect = document.getElementById("categoryFilterSelect");
 
-
-// Other elements
-
+// Book Display
 const bookMessage = document.getElementById("bookMessage");
-
 const bookList = document.getElementById("bookList");
 
+// Second Add Book Button
 const secondAddBookButton = document.getElementById("secondAddBookButton");
 
-
-// Dashboard statistics elements
-
+// Dashboard Statistics
 const totalBooksElement = document.getElementById("totalBooks");
-
 const availableBooksElement = document.getElementById("availableBooks");
-
 const borrowedBooksElement = document.getElementById("borrowedBooks");
-
 const overdueBooksElement = document.getElementById("overdueBooks");
 
 
@@ -134,11 +109,10 @@ const overdueBooksElement = document.getElementById("overdueBooks");
 
 function showMessage(message, type) {
 
-    if (!bookMessage) return;
-
     bookMessage.textContent = message;
 
     bookMessage.className = type;
+
 }
 
 
@@ -148,104 +122,81 @@ function showMessage(message, type) {
 
 function populateCategoryFilter() {
 
-    if (!categoryFilterSelect) return;
-
-    // Get all category names.
-
+    // Get all category names
     const categories = books.map(function(book) {
-
         return book.category;
-
     });
 
+    // Remove duplicate categories
+    const uniqueCategories = [...new Set(categories)];
 
-    // Remove duplicate categories and sort alphabetically.
+    // Arrange categories alphabetically
+    uniqueCategories.sort();
 
-    const uniqueCategories = [...new Set(categories)].sort();
+    // Remember currently selected category
+    const selectedCategory = categoryFilterSelect.value;
 
+    // Create default option
+    const defaultOption = document.createElement("option");
 
-    // Remember the currently selected category.
+    defaultOption.value = "All";
+    defaultOption.textContent = "All Categories";
 
-    const previousSelection = categoryFilterSelect.value;
+    // Create a document fragment
+    const optionsFragment = document.createDocumentFragment();
 
+    optionsFragment.appendChild(defaultOption);
 
-    // Clear existing options.
-
-    categoryFilterSelect.replaceChildren();
-
-
-    // Create the default option.
-
-    const allOption = document.createElement("option");
-
-    allOption.value = "";
-
-    allOption.textContent = "All Categories";
-
-    categoryFilterSelect.appendChild(allOption);
-
-
-    // Create options for each category.
-
+    // Create category options
     uniqueCategories.forEach(function(category) {
 
         const option = document.createElement("option");
 
         option.value = category;
-
         option.textContent = category;
 
-        categoryFilterSelect.appendChild(option);
+        optionsFragment.appendChild(option);
 
     });
 
+    // Replace old options with new options
+    categoryFilterSelect.replaceChildren(optionsFragment);
 
-    // Restore previous selection if it still exists.
-
-    if (uniqueCategories.includes(previousSelection)) {
-
-        categoryFilterSelect.value = previousSelection;
-
+    // Restore previously selected category if it still exists
+    if (uniqueCategories.includes(selectedCategory)) {
+        categoryFilterSelect.value = selectedCategory;
+    } else {
+        categoryFilterSelect.value = "All";
     }
 
 }
 
 
 /* =========================================
-   6. DISPLAY BOOKS
+   6. DISPLAY BOOKS AS CARDS
 ========================================= */
 
 function displayBooks() {
 
-    if (!bookList) return;
-
-    // Clear previously displayed books.
-
+    // Clear previously displayed books
     bookList.replaceChildren();
 
+    // Get search text
+    const searchText = bookSearch.value.toLowerCase().trim();
 
-    // Get search and category filter values.
+    // Get selected category
+    const selectedCategory = categoryFilterSelect.value;
 
-    const searchTerm = bookSearch
-        ? bookSearch.value.toLowerCase().trim()
-        : "";
-
-    const selectedCategory = categoryFilterSelect
-        ? categoryFilterSelect.value
-        : "";
-
-
-    // Filter books.
-
+    // Filter books
     const filteredBooks = books.filter(function(book) {
 
         const matchesSearch =
-            book.title.toLowerCase().includes(searchTerm) ||
-            book.author.toLowerCase().includes(searchTerm) ||
-            book.isbn.toLowerCase().includes(searchTerm);
+            book.title.toLowerCase().includes(searchText) ||
+            book.author.toLowerCase().includes(searchText) ||
+            book.isbn.toLowerCase().includes(searchText);
 
         const matchesCategory =
-            selectedCategory === "" ||
+            selectedCategory === "All" ||
             book.category === selectedCategory;
 
         return matchesSearch && matchesCategory;
@@ -253,8 +204,7 @@ function displayBooks() {
     });
 
 
-    // Display message if no books are found.
-
+    // Display message if no books are found
     if (filteredBooks.length === 0) {
 
         const emptyMessage = document.createElement("p");
@@ -266,59 +216,98 @@ function displayBooks() {
         bookList.appendChild(emptyMessage);
 
         return;
+
     }
 
 
-    // Create and display each book card.
-
+    // Create a card for every book
     filteredBooks.forEach(function(book) {
 
+        // Main Card
         const bookCard = document.createElement("div");
 
-        bookCard.className = "dynamic-book";
+        bookCard.className = "book-card";
 
 
+        // Book Cover
+        const bookCover = document.createElement("div");
+
+        bookCover.className = "book-cover";
+
+        bookCover.textContent = "📚";
+
+
+        // Book Title
         const title = document.createElement("h3");
 
         title.textContent = book.title;
 
 
+        // Book Author
         const author = document.createElement("p");
 
-        author.textContent = "Author: " + book.author;
+        author.textContent = "By " + book.author;
 
 
+        // Book Information
+        const bookMeta = document.createElement("div");
+
+        bookMeta.className = "book-meta";
+
+
+        // Category
         const category = document.createElement("p");
 
         category.textContent = "Category: " + book.category;
 
 
+        // ISBN
         const isbn = document.createElement("p");
 
         isbn.textContent = "ISBN: " + book.isbn;
 
 
+        // Status Badge
         const status = document.createElement("span");
+
+        status.className = "status " + book.status.toLowerCase();
 
         status.textContent = book.status;
 
-        status.className = "book-status " + book.status.toLowerCase();
+
+        // Add information to book metadata
+        bookMeta.appendChild(category);
+
+        bookMeta.appendChild(isbn);
 
 
-        // Add all elements to the book card.
+        // Add all elements to the card
+        bookCard.appendChild(bookCover);
 
-        bookCard.append(
-            title,
-            author,
-            category,
-            isbn,
-            status
-        );
+        bookCard.appendChild(title);
+
+        bookCard.appendChild(author);
+
+        bookCard.appendChild(bookMeta);
+
+        bookCard.appendChild(status);
 
 
-        // Add the card to the book list.
-
+        // Add card to the book list
         bookList.appendChild(bookCard);
+        bookCard.appendChild(status);
+        // Delete Button
+const deleteButton = document.createElement("button");
+
+deleteButton.textContent = "Delete";
+
+deleteButton.className = "book-delete-btn";
+
+// Store the book's unique ID on the button
+deleteButton.dataset.bookId = book.id;
+
+// Add button to card
+bookCard.appendChild(deleteButton);
 
     });
 
@@ -326,19 +315,17 @@ function displayBooks() {
 
 
 /* =========================================
-   7. VALIDATE ISBN
+   7. ISBN VALIDATION
 ========================================= */
 
 function isValidISBN(isbn) {
 
-    // Remove hyphens and spaces.
+    // Remove hyphens and spaces
+    const cleanISBN = isbn.replace(/[-\s]/g, "");
 
-    const cleanedISBN = isbn.replace(/[-\s]/g, "");
-
-
-    // ISBN must contain either 10 or 13 digits.
-
-    return /^\d{10}$|^\d{13}$/.test(cleanedISBN);
+    // Check ISBN length
+    return /^\d{10}$/.test(cleanISBN) ||
+           /^\d{13}$/.test(cleanISBN);
 
 }
 
@@ -349,55 +336,36 @@ function isValidISBN(isbn) {
 
 function updateDashboardStats() {
 
-    // Calculate total books.
-
+    // Total Books
     const totalBooks = books.length;
 
 
-    // Count available books.
-
+    // Available Books
     const availableBooks = books.filter(function(book) {
-
         return book.status === "Available";
-
     }).length;
 
 
-    // Count borrowed books.
-
+    // Borrowed Books
     const borrowedBooks = books.filter(function(book) {
-
         return book.status === "Borrowed";
-
     }).length;
 
 
-    // Count overdue books.
-
+    // Overdue Books
     const overdueBooks = books.filter(function(book) {
-
         return book.status === "Overdue";
-
     }).length;
 
 
-    // Update dashboard HTML.
+    // Update HTML
+    totalBooksElement.textContent = totalBooks;
 
-    if (totalBooksElement) {
-        totalBooksElement.textContent = totalBooks;
-    }
+    availableBooksElement.textContent = availableBooks;
 
-    if (availableBooksElement) {
-        availableBooksElement.textContent = availableBooks;
-    }
+    borrowedBooksElement.textContent = borrowedBooks;
 
-    if (borrowedBooksElement) {
-        borrowedBooksElement.textContent = borrowedBooks;
-    }
-
-    if (overdueBooksElement) {
-        overdueBooksElement.textContent = overdueBooks;
-    }
+    overdueBooksElement.textContent = overdueBooks;
 
 }
 
@@ -406,190 +374,149 @@ function updateDashboardStats() {
    9. ADD NEW BOOK
 ========================================= */
 
-if (bookForm) {
+bookForm.addEventListener("submit", function(event) {
 
-    bookForm.addEventListener("submit", function(event) {
-
-        // Prevent page refresh.
-
-        event.preventDefault();
+    // Prevent page refresh
+    event.preventDefault();
 
 
-        // Get form values.
+    // Get form values
+    const title = bookTitle.value.trim();
 
-        const title = bookTitleInput.value.trim();
+    const author = bookAuthor.value.trim();
 
-        const author = bookAuthorInput.value.trim();
+    const isbn = bookISBN.value.trim();
 
-        const isbn = bookISBNInput.value.trim();
-
-        const category = bookCategoryInput.value;
-
-
-        // Validate empty fields.
-
-        if (!title || !author || !isbn || !category) {
-
-            showMessage("Please fill in all fields.", "error");
-
-            return;
-        }
+    const category = bookCategory.value;
 
 
-        // Validate ISBN.
+    // Validate required fields
+    if (!title || !author || !isbn || !category) {
 
-        if (!isValidISBN(isbn)) {
+        showMessage("Please fill in all fields.", "error");
 
-            showMessage(
-                "Please enter a valid 10 or 13 digit ISBN.",
-                "error"
-            );
+        return;
 
-            return;
-        }
+    }
 
 
-        // Check for duplicate ISBN.
+    // Validate ISBN
+    if (!isValidISBN(isbn)) {
 
-        const duplicateISBN = books.some(function(book) {
+        showMessage("Please enter a valid 10 or 13 digit ISBN.", "error");
 
-            return book.isbn.replace(/[-\s]/g, "") ===
-                isbn.replace(/[-\s]/g, "");
+        return;
 
-        });
-
-
-        if (duplicateISBN) {
-
-            showMessage("This ISBN already exists.", "error");
-
-            return;
-        }
+    }
 
 
-        // Create a new book object.
+    // Check duplicate ISBN
+    const duplicateISBN = books.some(function(book) {
 
-        const newBook = {
-
-            title: title,
-
-            author: author,
-
-            category: category,
-
-            isbn: isbn,
-
-            status: "Available"
-
-        };
-
-
-        // Add new book to the array.
-
-        books.push(newBook);
-
-
-        // Save updated books in LocalStorage.
-
-        localStorage.setItem("books", JSON.stringify(books));
-
-
-        // Refresh website components.
-
-        populateCategoryFilter();
-
-        displayBooks();
-
-        updateDashboardStats();
-
-
-        // Display success message.
-
-        showMessage("Book added successfully!", "success");
-
-
-        // Reset the form.
-
-        bookForm.reset();
+        return book.isbn.replace(/[-\s]/g, "") ===
+               isbn.replace(/[-\s]/g, "");
 
     });
 
-}
+
+    if (duplicateISBN) {
+
+        showMessage("This ISBN already exists in your library.", "error");
+
+        return;
+
+    }
+
+
+    // Create new book object
+    const newBook = {
+
+        title: title,
+
+        author: author,
+
+        category: category,
+
+        isbn: isbn,
+
+        status: "Available"
+
+    };
+
+
+    // Add new book to array
+    books.push(newBook);
+
+
+    // Save updated books
+    localStorage.setItem("libraryBooks", JSON.stringify(books));
+
+
+    // Refresh website
+    populateCategoryFilter();
+
+    displayBooks();
+
+    updateDashboardStats();
+
+
+    // Reset form
+    bookForm.reset();
+
+
+    // Display success message
+    showMessage("Book added successfully!", "success");
+
+});
 
 
 /* =========================================
    10. SEARCH BOOKS
 ========================================= */
 
-if (bookSearch) {
+bookSearch.addEventListener("input", function() {
 
-    bookSearch.addEventListener("input", function() {
+    displayBooks();
 
-        displayBooks();
-
-    });
-
-}
+});
 
 
 /* =========================================
    11. FILTER BOOKS BY CATEGORY
 ========================================= */
 
-if (categoryFilterSelect) {
+categoryFilterSelect.addEventListener("change", function() {
 
-    categoryFilterSelect.addEventListener("change", function() {
+    displayBooks();
 
-        displayBooks();
-
-    });
-
-}
+});
 
 
 /* =========================================
    12. SECOND ADD BOOK BUTTON
 ========================================= */
 
-if (secondAddBookButton) {
+secondAddBookButton.addEventListener("click", function() {
 
-    secondAddBookButton.addEventListener("click", function() {
-
-        if (bookForm) {
-
-            bookForm.scrollIntoView({
-
-                behavior: "smooth",
-
-                block: "center"
-
-            });
-
-            if (bookTitleInput) {
-                bookTitleInput.focus();
-            }
-
-        }
-
+    bookForm.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
     });
 
-}
+    bookTitle.focus();
+
+});
 
 
 /* =========================================
-   13. INITIAL WEBSITE SETUP
+   13. INITIALIZE LIBRARY
 ========================================= */
 
-// Populate category dropdown.
-
+// Populate category dropdown
 populateCategoryFilter();
 
-
-// Display all books.
-
+// Display all books
 displayBooks();
 
-
-// Calculate dashboard statistics.
-
+// Update dashboard
 updateDashboardStats();
