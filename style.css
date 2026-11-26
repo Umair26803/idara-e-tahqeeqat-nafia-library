@@ -555,6 +555,28 @@ select:focus-visible {
     outline-offset: 3px;
 }
 
+/* =========================================
+   DELETE BOOK BUTTON
+========================================= */
+
+.book-delete-btn {
+    margin-top: 12px;
+    padding: 9px 16px;
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.book-delete-btn:hover {
+    background-color: #b91c1c;
+    color: #ffffff;
+}
+
 
 /* =========================================
    13. RESPONSIVE DESIGN
