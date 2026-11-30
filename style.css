@@ -723,3 +723,25 @@ select:focus-visible {
         height: 120px;
     }
 }
+/* =========================================
+   EDIT BOOK BUTTON
+========================================= */
+
+.book-edit-btn {
+    margin-top: 12px;
+    margin-right: 8px;
+    padding: 9px 16px;
+    background-color: #dbeafe;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.book-edit-btn:hover {
+    background-color: #1d4ed8;
+    color: #ffffff;
+}
