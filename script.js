@@ -762,8 +762,19 @@ bookList.addEventListener("click", function(event) {
 
     bookForm.scrollIntoView({
         behavior: "smooth",
-        block: "center"
+        block: "center",
     });
+    const bookData = {
+        title: bookTitle.value.trim(),
+        author: bookAuthor.value.trim(),
+        isbn: bookISBN.value.trim(),
+        category: bookCategory.value.trim()
+    };  
+    const validationError = validateBookData(bookData);
+    if (validationError) {
+        showMessage(validationError, "error");
+        return;
+    }   
 
 
     // Focus on the title field.
@@ -914,3 +925,18 @@ displayBooks();
 // Update dashboard statistics.
 
 updateDashboardStats();
+function validateBookData(book) {
+    if (!book.title) {
+        return "Please enter a book title.";
+    }
+
+    if (!book.author) {
+        return "Please enter the author's name.";
+    }
+
+    if (!book.category) {
+        return "Please select a book category.";
+    }
+
+    return null;
+}   
