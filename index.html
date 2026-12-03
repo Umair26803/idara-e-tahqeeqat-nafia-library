@@ -43,7 +43,7 @@
         <nav class="navigation" aria-label="Main Navigation">
             <a href="#" class="active">Dashboard</a>
             <a href="#allBooks">Books</a>
-            <a href="#">Members</a>
+            <a href="#members">Members</a>
             <a href="#">Reports</a>
         </nav>
 
@@ -264,42 +264,88 @@
 
             </div>
 
+            <!-- Book Category Filter -->
             <div class="book-filters">
 
-                <div class="search-input">
-                    <span aria-hidden="true">🔍</span>
-                    <input
-                        type="text"
-                        placeholder="Search books by title, author or ISBN..."
-                        aria-label="Filter books"
-                    >
+                <div class="filter-category">
+                    <label for="categoryFilterSelect">
+                        Filter by Category
+                    </label>
+
+                    <select id="categoryFilterSelect">
+                        <option value="All">All Categories</option>
+                    </select>
                 </div>
-                <select id="categoryFilterSelect">
-                    <option value="all">All Categories</option>
-                    <option value="Islamic Studies">Islamic Studies</option>
-                    <option value="Fiction">Fiction</option>
-                    <option value="Finance">Finance</option>
-                </select>
-
-                <select class="filter-select" aria-label="Filter by Category">
-                    <option selected>All Categories</option>
-                    <option>Self Development</option>
-                    <option>Pharmacy</option>
-                    <option>Islamic Studies</option>
-                    <option>History</option>
-                </select>
-
-                <select class="filter-select" aria-label="Filter by Status">
-                    <option selected>All Status</option>
-                    <option>Available</option>
-                    <option>Borrowed</option>
-                    <option>Overdue</option>
-                </select>
 
             </div>
 
             <!-- JavaScript-generated books appear here -->
             <div id="bookList" aria-live="polite"></div>
+
+        </section>
+
+
+        <!-- MEMBER MANAGEMENT SECTION -->
+        <section class="member-section" id="members">
+
+            <div class="section-header">
+                <div>
+                    <h2>Member Management</h2>
+                    <p>Register and manage library members.</p>
+                </div>
+            </div>
+
+            <!-- Member Registration Form -->
+            <form id="memberForm" novalidate>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="memberName">Full Name</label>
+                        <input
+                            type="text"
+                            id="memberName"
+                            placeholder="Enter full name"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="memberEmail">Email Address</label>
+                        <input
+                            type="email"
+                            id="memberEmail"
+                            placeholder="Enter email address"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="memberPhone">Phone Number</label>
+                        <input
+                            type="tel"
+                            id="memberPhone"
+                            placeholder="Enter phone number"
+                            autocomplete="tel"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <p id="memberMessage" role="status" aria-live="polite"></p>
+
+                <button
+                    type="submit"
+                    class="btn primary-btn"
+                    id="memberSubmitButton"
+                >
+                    + Register Member
+                </button>
+
+            </form>
 
         </section>
 

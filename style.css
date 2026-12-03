@@ -37,14 +37,38 @@
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: 20px;
 }
 
 body {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+
     font-family: 'Inter', Arial, sans-serif;
     background: var(--background);
     color: var(--text);
     line-height: 1.5;
-    min-height: 100vh;
+}
+
+img {
+    max-width: 100%;
+}
+
+input,
+select,
+button {
+    max-width: 100%;
+    font: inherit;
+}
+
+main,
+section,
+form,
+.book-card,
+.card {
+    min-width: 0;
 }
 
 
@@ -54,10 +78,12 @@ body::before {
     content: "";
     position: fixed;
     inset: 0;
+
     background-image: url("logo.png");
     background-repeat: no-repeat;
     background-position: center;
     background-size: 500px;
+
     opacity: 0.12;
     z-index: -1;
     pointer-events: none;
@@ -72,6 +98,7 @@ body::before {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 20px;
 
     padding: 18px 40px;
@@ -89,6 +116,7 @@ body::before {
     display: flex;
     align-items: center;
     gap: 16px;
+    min-width: 0;
 }
 
 .academy-seal {
@@ -113,6 +141,7 @@ body::before {
 .logo {
     display: flex;
     flex-direction: column;
+    min-width: 0;
     padding-top: 4px;
 }
 
@@ -122,6 +151,7 @@ body::before {
     font-weight: 700;
     line-height: 1.2;
     color: var(--primary);
+    overflow-wrap: anywhere;
 }
 
 .logo-english {
@@ -135,6 +165,7 @@ body::before {
 .navigation {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 30px;
 }
 
@@ -143,6 +174,7 @@ body::before {
     text-decoration: none;
     font-size: 15px;
     font-weight: 600;
+    white-space: nowrap;
     transition: color 0.2s ease;
 }
 
@@ -157,9 +189,10 @@ body::before {
 ========================================= */
 
 main {
+    width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 40px 20px;
+    padding: 40px 24px;
 }
 
 
@@ -168,6 +201,7 @@ main {
 ========================================= */
 
 .hero {
+    width: 100%;
     background: var(--primary);
     color: white;
 
@@ -177,7 +211,9 @@ main {
 
 .hero h1 {
     font-size: 36px;
+    line-height: 1.25;
     margin-bottom: 10px;
+    overflow-wrap: anywhere;
 }
 
 .hero > p {
@@ -199,6 +235,7 @@ main {
     display: flex;
     flex-direction: column;
     gap: 7px;
+    min-width: 0;
 }
 
 .form-group label {
@@ -210,6 +247,7 @@ main {
 .form-group input,
 .form-group select {
     width: 100%;
+    min-width: 0;
     min-height: 46px;
 
     padding: 12px 14px;
@@ -312,6 +350,7 @@ main {
     padding: 20px;
     border: 1px solid var(--border);
     border-radius: 16px;
+    overflow-wrap: anywhere;
 }
 
 .card p {
@@ -337,6 +376,7 @@ main {
     display: flex;
     align-items: center;
     gap: 10px;
+    width: 100%;
 }
 
 .search-box input {
@@ -350,45 +390,6 @@ main {
     background: var(--surface);
     color: var(--text);
     font-size: 15px;
-}
-
-.search-input {
-    flex: 1;
-    min-width: 0;
-
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    padding: 0 14px;
-
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-}
-
-.search-input input {
-    width: 100%;
-    min-width: 0;
-    padding: 14px 0;
-
-    border: none;
-    outline: none;
-
-    background: transparent;
-    color: var(--text);
-    font-size: 14px;
-}
-
-.filter-select {
-    padding: 14px 16px;
-
-    border: 1px solid var(--border);
-    border-radius: 12px;
-
-    background: var(--surface);
-    color: var(--text);
-    font-size: 14px;
 }
 
 
@@ -438,7 +439,8 @@ main {
 .book-grid,
 #bookList {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 230px), 1fr));
     gap: 20px;
 }
 
@@ -452,7 +454,11 @@ main {
 
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
 
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow-wrap: anywhere;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .book-card:hover {
@@ -537,9 +543,36 @@ main {
 
 .book-filters {
     display: flex;
-    align-items: center;
-    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
     margin-bottom: 24px;
+}
+
+.filter-category {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+    min-width: 180px;
+}
+
+.filter-category label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.filter-category select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--surface);
+    color: var(--text);
 }
 
 
@@ -555,20 +588,58 @@ select:focus-visible {
     outline-offset: 3px;
 }
 
+button {
+    min-height: 42px;
+    touch-action: manipulation;
+}
+
+
 /* =========================================
-   DELETE BOOK BUTTON
+   13. EDIT BOOK BUTTON
+========================================= */
+
+.book-edit-btn {
+    margin-top: 12px;
+    margin-right: 8px;
+    padding: 9px 16px;
+
+    background-color: #dbeafe;
+    color: #1d4ed8;
+
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: 0.2s ease;
+}
+
+.book-edit-btn:hover {
+    background-color: #1d4ed8;
+    color: #ffffff;
+}
+
+
+/* =========================================
+   14. DELETE BOOK BUTTON
 ========================================= */
 
 .book-delete-btn {
     margin-top: 12px;
     padding: 9px 16px;
+
     background-color: #fee2e2;
     color: #b91c1c;
+
     border: 1px solid #fecaca;
     border-radius: 6px;
+
     cursor: pointer;
     font-size: 14px;
     font-weight: 600;
+
     transition: 0.2s ease;
 }
 
@@ -579,28 +650,129 @@ select:focus-visible {
 
 
 /* =========================================
-   13. RESPONSIVE DESIGN
+   15. MEMBER MANAGEMENT
+========================================= */
+
+.member-section {
+    width: 100%;
+    min-width: 0;
+    margin-top: 45px;
+    padding: 30px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+}
+
+.member-section .section-header {
+    margin-bottom: 24px;
+}
+
+.member-section .section-header h2 {
+    font-size: 24px;
+    color: var(--primary);
+}
+
+.member-section .section-header p {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.member-section .form-group label {
+    color: var(--text);
+}
+
+.member-section .form-group input {
+    border: 1px solid var(--border);
+    background: #ffffff;
+}
+
+.member-section .form-group input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.10);
+}
+
+#memberSubmitButton {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+#memberSubmitButton:hover {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+}
+
+#memberMessage {
+    margin-bottom: 14px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#memberMessage.success {
+    color: var(--success-text);
+}
+
+#memberMessage.error {
+    color: var(--error-text);
+}
+
+
+/* =========================================
+   16. TABLET DEVICES
+   900px and below
 ========================================= */
 
 @media (max-width: 900px) {
 
     .navbar {
         padding: 16px 22px;
+        gap: 14px;
     }
 
     .navigation {
         gap: 16px;
     }
 
+    .navigation a {
+        font-size: 13px;
+    }
+
+    main {
+        padding: 28px 20px;
+    }
+
+    .hero {
+        padding: 30px 25px;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
     .stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .book-grid,
+    #bookList {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
 }
 
+
+/* =========================================
+   17. MOBILE DEVICES
+   768px and below
+========================================= */
 
 @media (max-width: 768px) {
 
     .navbar {
+        position: relative;
         flex-direction: column;
         align-items: stretch;
         padding: 12px 16px;
@@ -608,35 +780,44 @@ select:focus-visible {
     }
 
     .logo-container {
+        justify-content: center;
         gap: 10px;
     }
 
     .academy-seal {
-        width: 48px;
-        height: 48px;
+        width: 52px;
+        height: 52px;
     }
 
     .logo-urdu {
-        font-size: 18px;
+        font-size: 19px;
     }
 
     .logo-english {
         font-size: 10px;
+        letter-spacing: 0.5px;
     }
 
     .navigation {
-        justify-content: space-between;
-        gap: 5px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        width: 100%;
     }
 
     .navigation a {
-        flex: 1;
-        text-align: center;
-        padding: 8px 4px;
-        border-radius: 8px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        min-height: 40px;
+        padding: 8px 3px;
+
         background: #f3f4f6;
-        font-size: 12px;
-        white-space: nowrap;
+        border-radius: 8px;
+
+        font-size: 11px;
+        text-align: center;
     }
 
     .navigation a.active {
@@ -645,36 +826,45 @@ select:focus-visible {
     }
 
     main {
-        padding: 22px 14px 32px;
+        padding: 22px 14px 35px;
     }
 
     .hero {
-        padding: 24px 18px;
+        padding: 25px 18px;
+        border-radius: 15px;
     }
 
     .hero h1 {
         font-size: 25px;
     }
 
-    .form-grid {
-        grid-template-columns: 1fr;
+    .hero > p {
+        font-size: 13px;
     }
 
-    .hero .btn,
+    .form-grid,
+    .member-section .form-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .hero .primary-btn,
+    .member-section .primary-btn,
     .add-book-button {
         width: 100%;
     }
 
     .stats {
-        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 
     .card {
-        padding: 14px;
+        padding: 15px;
     }
 
     .card strong {
-        font-size: 21px;
+        font-size: 23px;
     }
 
     .search-box {
@@ -685,12 +875,18 @@ select:focus-visible {
     .search-box input,
     .search-button {
         width: 100%;
+        min-height: 46px;
     }
 
     .section-header,
     .books-header {
-        align-items: flex-start;
+        align-items: stretch;
         flex-direction: column;
+    }
+
+    .section-header h2,
+    .books-header h2 {
+        font-size: 21px;
     }
 
     .book-filters {
@@ -698,16 +894,91 @@ select:focus-visible {
         align-items: stretch;
     }
 
-    .filter-select {
+    .filter-category {
         width: 100%;
+        min-width: 0;
     }
+
+    .book-grid,
+    #bookList {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .member-section {
+        padding: 20px 16px;
+    }
+
 }
 
 
+/* =========================================
+   18. SMALL MOBILE DEVICES
+   480px and below
+========================================= */
+
 @media (max-width: 480px) {
 
+    main {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .navbar {
+        padding: 12px;
+    }
+
+    .academy-seal {
+        width: 44px;
+        height: 44px;
+    }
+
+    .logo-urdu {
+        font-size: 17px;
+    }
+
+    .logo-english {
+        font-size: 9px;
+    }
+
+    .navigation {
+        gap: 4px;
+    }
+
+    .navigation a {
+        font-size: 10px;
+        padding: 7px 2px;
+    }
+
+    .hero {
+        padding: 21px 15px;
+    }
+
+    .hero h1 {
+        font-size: 22px;
+    }
+
+    .form-group input,
+    .form-group select {
+        min-height: 44px;
+        font-size: 14px;
+    }
+
     .stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .card {
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .card p {
+        font-size: 12px;
+    }
+
+    .card strong {
+        font-size: 21px;
     }
 
     .book-grid,
@@ -716,32 +987,84 @@ select:focus-visible {
     }
 
     .book-card {
-        padding: 14px;
+        padding: 15px;
     }
 
     .book-cover {
-        height: 120px;
+        height: 115px;
     }
+
+    .member-section {
+        padding: 17px 13px;
+    }
+
+    .book-edit-btn,
+    .book-delete-btn {
+        margin-right: 5px;
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
 }
+
+
 /* =========================================
-   EDIT BOOK BUTTON
+   19. EXTRA SMALL DEVICES
+   360px and below
 ========================================= */
 
-.book-edit-btn {
-    margin-top: 12px;
-    margin-right: 8px;
-    padding: 9px 16px;
-    background-color: #dbeafe;
-    color: #1d4ed8;
-    border: 1px solid #bfdbfe;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
-    transition: 0.2s ease;
+@media (max-width: 360px) {
+
+    .logo-container {
+        gap: 7px;
+    }
+
+    .logo-urdu {
+        font-size: 15px;
+    }
+
+    .logo-english {
+        font-size: 8px;
+    }
+
+    .navigation a {
+        font-size: 9px;
+    }
+
+    .hero h1 {
+        font-size: 20px;
+    }
+
+    .stats {
+        gap: 7px;
+    }
+
+    .card {
+        padding: 10px;
+    }
+
+    .card strong {
+        font-size: 19px;
+    }
+
 }
 
-.book-edit-btn:hover {
-    background-color: #1d4ed8;
-    color: #ffffff;
+
+/* =========================================
+   20. REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+
 }

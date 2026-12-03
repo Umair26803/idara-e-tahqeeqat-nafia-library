@@ -36,22 +36,63 @@ const defaultBooks = [
 
 
 /* =========================================
-   2. GENERATE UNIQUE BOOK ID
+   2. INITIAL MEMBER DATA
+========================================= */
+
+const defaultMembers = [
+    {
+        id: "member-001",
+        name: "Muhammad Ahmed",
+        memberId: "MBR-0001",
+        email: "ahmed@example.com",
+        phone: "03001234567",
+        membershipDate: "2026-12-03",
+        status: "Active"
+    },
+    {
+        id: "member-002",
+        name: "Ayesha Khan",
+        memberId: "MBR-0002",
+        email: "ayesha@example.com",
+        phone: "03111234567",
+        membershipDate: "2026-12-03",
+        status: "Active"
+    }
+];
+
+
+/* =========================================
+   3. GENERATE UNIQUE BOOK ID
 ========================================= */
 
 function generateBookId() {
+
     return "book-" + Date.now() + "-" +
         Math.random().toString(36).slice(2, 9);
+
 }
 
 
 /* =========================================
-   3. LOAD BOOKS FROM LOCAL STORAGE
+   4. GENERATE UNIQUE MEMBER ID
+========================================= */
+
+function generateMemberId() {
+
+    return "member-" + Date.now() + "-" +
+        Math.random().toString(36).slice(2, 7);
+
+}
+
+
+/* =========================================
+   5. LOAD BOOKS FROM LOCAL STORAGE
 ========================================= */
 
 let books = [];
 
 try {
+
     const savedBooks = localStorage.getItem("libraryBooks");
 
     books = savedBooks ? JSON.parse(savedBooks) : defaultBooks;
@@ -61,12 +102,15 @@ try {
     }
 
 } catch (error) {
+
     console.error("Error loading books:", error);
+
     books = defaultBooks;
+
 }
 
 
-// Ensure every book has required properties and a unique ID.
+// Ensure every book has required properties and an ID.
 
 books.forEach(function(book) {
 
@@ -87,24 +131,182 @@ books.forEach(function(book) {
 
 // Save initialized books.
 
-localStorage.setItem("libraryBooks", JSON.stringify(books));
+try {
+
+    localStorage.setItem(
+        "libraryBooks",
+        JSON.stringify(books)
+    );
+
+} catch (error) {
+
+    console.error("Error saving initialized books:", error);
+
+}
 
 
 /* =========================================
-   4. SELECT HTML ELEMENTS
+   6. LOAD MEMBERS FROM LOCAL STORAGE
 ========================================= */
 
-// Add Book Form
+let members = [];
+
+try {
+
+    const savedMembers = localStorage.getItem("libraryMembers");
+
+    members = savedMembers
+        ? JSON.parse(savedMembers)
+        : defaultMembers.map(function(member) {
+            return { ...member };
+        });
+
+    if (!Array.isArray(members)) {
+
+        members = defaultMembers.map(function(member) {
+            return { ...member };
+        });
+
+    }
+
+
+    // Repair incomplete older member records.
+
+    members.forEach(function(member) {
+
+        if (!member.id) {
+            member.id = generateMemberId();
+        }
+
+        if (!member.status) {
+            member.status = "Active";
+        }
+
+        if (!member.email) {
+            member.email = "";
+        }
+
+        if (!member.phone) {
+            member.phone = "";
+        }
+
+        if (!member.membershipDate) {
+            member.membershipDate =
+                new Date().toISOString().split("T")[0];
+        }
+
+    });
+
+
+    localStorage.setItem(
+        "libraryMembers",
+        JSON.stringify(members)
+    );
+
+} catch (error) {
+
+    console.error("Member storage error:", error);
+
+    members = defaultMembers.map(function(member) {
+        return { ...member };
+    });
+
+}
+
+
+/* =========================================
+   7. GENERATE MEMBERSHIP NUMBER
+========================================= */
+
+function generateMemberNumber() {
+
+    const highestNumber = members.reduce(function(highest, member) {
+
+        const match = String(member.memberId || "")
+            .match(/^MBR-(\d+)$/i);
+
+        const number = match ? Number(match[1]) : 0;
+
+        return Math.max(highest, number);
+
+    }, 0);
+
+    const nextNumber = highestNumber + 1;
+
+    return "MBR-" + String(nextNumber).padStart(4, "0");
+
+}
+
+
+/* =========================================
+   8. SAVE MEMBER DATA
+========================================= */
+
+function saveMembers(updatedMembers) {
+
+    localStorage.setItem(
+        "libraryMembers",
+        JSON.stringify(updatedMembers)
+    );
+
+    // Update the in-memory array only after storage succeeds.
+
+    members = updatedMembers;
+
+}
+
+
+/* =========================================
+   9. REGISTER A MEMBER
+========================================= */
+
+function registerMember(name, email, phone) {
+
+    const newMember = {
+
+        id: generateMemberId(),
+
+        name: name,
+
+        memberId: generateMemberNumber(),
+
+        email: email.toLowerCase(),
+
+        phone: phone,
+
+        membershipDate: new Date().toISOString().split("T")[0],
+
+        status: "Active"
+
+    };
+
+    const updatedMembers = [...members, newMember];
+
+    saveMembers(updatedMembers);
+
+    return newMember;
+
+}
+
+
+/* =========================================
+   10. SELECT HTML ELEMENTS
+========================================= */
+
+// Book Form
 
 const bookForm = document.getElementById("bookForm");
 
 const bookTitle = document.getElementById("bookTitle");
+
 const bookAuthor = document.getElementById("bookAuthor");
+
 const bookISBN = document.getElementById("bookISBN");
+
 const bookCategory = document.getElementById("bookCategory");
 
 
-// Search and Filter
+// Book Search and Filter
 
 const bookSearch = document.getElementById("bookSearch");
 
@@ -112,7 +314,7 @@ const categoryFilterSelect =
     document.getElementById("categoryFilterSelect");
 
 
-// Book Display
+// Book Display and Messages
 
 const bookMessage = document.getElementById("bookMessage");
 
@@ -140,7 +342,7 @@ const overdueBooksElement =
     document.getElementById("overdueBooks");
 
 
-// Submit Button
+// Book Submit Button
 
 const submitButton = bookForm.querySelector(
     'button[type="submit"]'
@@ -152,8 +354,24 @@ const submitButton = bookForm.querySelector(
 const defaultSubmitButtonText = submitButton.textContent.trim();
 
 
+// Member Form Elements
+
+const memberForm = document.getElementById("memberForm");
+
+const memberName = document.getElementById("memberName");
+
+const memberEmail = document.getElementById("memberEmail");
+
+const memberPhone = document.getElementById("memberPhone");
+
+const memberMessage = document.getElementById("memberMessage");
+
+const memberSubmitButton =
+    document.getElementById("memberSubmitButton");
+
+
 /* =========================================
-   5. EDIT BOOK STATE
+   11. BOOK EDIT STATE
 ========================================= */
 
 // null means we are adding a new book.
@@ -163,7 +381,7 @@ let editingBookId = null;
 
 
 /* =========================================
-   6. DISPLAY FORM MESSAGES
+   12. DISPLAY MESSAGES
 ========================================= */
 
 function showMessage(message, type) {
@@ -175,8 +393,17 @@ function showMessage(message, type) {
 }
 
 
+function showMemberMessage(message, type) {
+
+    memberMessage.textContent = message;
+
+    memberMessage.className = type;
+
+}
+
+
 /* =========================================
-   7. RESET EDIT MODE
+   13. RESET BOOK EDIT MODE
 ========================================= */
 
 function resetEditMode() {
@@ -189,7 +416,7 @@ function resetEditMode() {
 
 
 /* =========================================
-   8. POPULATE CATEGORY FILTER
+   14. POPULATE BOOK CATEGORY FILTER
 ========================================= */
 
 function populateCategoryFilter() {
@@ -203,12 +430,7 @@ function populateCategoryFilter() {
 
     // Remove duplicate categories.
 
-    const uniqueCategories = [...new Set(categories)];
-
-
-    // Sort categories alphabetically.
-
-    uniqueCategories.sort();
+    const uniqueCategories = [...new Set(categories)].sort();
 
 
     // Remember the selected category.
@@ -255,16 +477,20 @@ function populateCategoryFilter() {
     // Restore the previous selection if it still exists.
 
     if (uniqueCategories.includes(selectedCategory)) {
+
         categoryFilterSelect.value = selectedCategory;
+
     } else {
+
         categoryFilterSelect.value = "All";
+
     }
 
 }
 
 
 /* =========================================
-   9. DISPLAY BOOKS AS CARDS
+   15. DISPLAY BOOKS AS CARDS
 ========================================= */
 
 function displayBooks() {
@@ -441,7 +667,7 @@ function displayBooks() {
 
 
 /* =========================================
-   10. ISBN VALIDATION
+   16. ISBN VALIDATION
 ========================================= */
 
 function isValidISBN(isbn) {
@@ -467,7 +693,30 @@ function isValidISBN(isbn) {
 
 
 /* =========================================
-   11. UPDATE DASHBOARD STATISTICS
+   17. BOOK DATA VALIDATION
+========================================= */
+
+function validateBookData(book) {
+
+    if (!book.title) {
+        return "Please enter a book title.";
+    }
+
+    if (!book.author) {
+        return "Please enter the author's name.";
+    }
+
+    if (!book.category) {
+        return "Please select a book category.";
+    }
+
+    return null;
+
+}
+
+
+/* =========================================
+   18. UPDATE DASHBOARD STATISTICS
 ========================================= */
 
 function updateDashboardStats() {
@@ -504,7 +753,7 @@ function updateDashboardStats() {
 
 
 /* =========================================
-   12. ADD AND UPDATE BOOKS
+   19. ADD AND UPDATE BOOKS
 ========================================= */
 
 bookForm.addEventListener("submit", function(event) {
@@ -516,29 +765,36 @@ bookForm.addEventListener("submit", function(event) {
 
     // Get and clean form values.
 
-const bookData = {
-    title: bookTitle.value.trim(),
-    author: bookAuthor.value.trim(),
-    isbn: bookISBN.value.trim(),
-    category: bookCategory.value.trim()
-};
+    const bookData = {
+
+        title: bookTitle.value.trim(),
+
+        author: bookAuthor.value.trim(),
+
+        isbn: bookISBN.value.trim(),
+
+        category: bookCategory.value.trim()
+
+    };
 
 
-// Validate required fields.
+    // Validate required fields.
 
-const validationError = validateBookData(bookData);
+    const validationError = validateBookData(bookData);
 
-if (validationError) {
+    if (validationError) {
 
-    showMessage(validationError, "error");
+        showMessage(validationError, "error");
 
-    return;
-}
+        return;
+
+    }
 
 
-// Extract validated values.
+    // Extract validated values.
 
-const { title, author, isbn, category } = bookData;
+    const { title, author, isbn, category } = bookData;
+
 
     // Validate ISBN if provided.
 
@@ -664,10 +920,25 @@ const { title, author, isbn, category } = bookData;
 
     // Save changes to LocalStorage.
 
-    localStorage.setItem(
-        "libraryBooks",
-        JSON.stringify(books)
-    );
+    try {
+
+        localStorage.setItem(
+            "libraryBooks",
+            JSON.stringify(books)
+        );
+
+    } catch (error) {
+
+        console.error("Error saving books:", error);
+
+        showMessage(
+            "Could not save book data. Check browser storage.",
+            "error"
+        );
+
+        return;
+
+    }
 
 
     // Return to Add Book mode.
@@ -692,7 +963,7 @@ const { title, author, isbn, category } = bookData;
 
 
 /* =========================================
-   13. EDIT BOOK FUNCTIONALITY
+   20. EDIT BOOK FUNCTIONALITY
 ========================================= */
 
 bookList.addEventListener("click", function(event) {
@@ -763,8 +1034,9 @@ bookList.addEventListener("click", function(event) {
 
     bookForm.scrollIntoView({
         behavior: "smooth",
-        block: "center",
+        block: "center"
     });
+
 
     // Focus on the title field.
 
@@ -774,7 +1046,7 @@ bookList.addEventListener("click", function(event) {
 
 
 /* =========================================
-   14. DELETE BOOK FUNCTIONALITY
+   21. DELETE BOOK FUNCTIONALITY
 ========================================= */
 
 bookList.addEventListener("click", function(event) {
@@ -808,11 +1080,36 @@ bookList.addEventListener("click", function(event) {
     }
 
 
-    // Remove the selected book.
+    // Create updated book array.
 
-    books = books.filter(function(book) {
+    const updatedBooks = books.filter(function(book) {
         return book.id !== bookId;
     });
+
+
+    // Save updated data.
+
+    try {
+
+        localStorage.setItem(
+            "libraryBooks",
+            JSON.stringify(updatedBooks)
+        );
+
+        books = updatedBooks;
+
+    } catch (error) {
+
+        console.error("Error deleting book:", error);
+
+        showMessage(
+            "Could not save the deletion. Please try again.",
+            "error"
+        );
+
+        return;
+
+    }
 
 
     // If the deleted book was being edited, reset the form.
@@ -824,14 +1121,6 @@ bookList.addEventListener("click", function(event) {
         resetEditMode();
 
     }
-
-
-    // Save updated data.
-
-    localStorage.setItem(
-        "libraryBooks",
-        JSON.stringify(books)
-    );
 
 
     // Refresh the interface.
@@ -852,25 +1141,29 @@ bookList.addEventListener("click", function(event) {
 
 
 /* =========================================
-   15. SEARCH BOOKS
+   22. SEARCH BOOKS
 ========================================= */
 
 bookSearch.addEventListener("input", function() {
+
     displayBooks();
+
 });
 
 
 /* =========================================
-   16. FILTER BOOKS BY CATEGORY
+   23. FILTER BOOKS BY CATEGORY
 ========================================= */
 
 categoryFilterSelect.addEventListener("change", function() {
+
     displayBooks();
+
 });
 
 
 /* =========================================
-   17. SECOND ADD BOOK BUTTON
+   24. SECOND ADD BOOK BUTTON
 ========================================= */
 
 secondAddBookButton.addEventListener("click", function() {
@@ -898,7 +1191,132 @@ secondAddBookButton.addEventListener("click", function() {
 
 
 /* =========================================
-   18. INITIALIZE LIBRARY
+   25. MEMBER DATA VALIDATION
+========================================= */
+
+function validateMemberData(name, email, phone) {
+
+    if (!name) {
+        return "Please enter the member's full name.";
+    }
+
+    if (!email) {
+        return "Please enter an email address.";
+    }
+
+    if (!phone) {
+        return "Please enter a phone number.";
+    }
+
+
+    // Validate email format.
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(email)) {
+        return "Please enter a valid email address.";
+    }
+
+
+    // Prevent duplicate email registrations.
+
+    const duplicateEmail = members.some(function(member) {
+
+        return String(member.email || "").toLowerCase() === email;
+
+    });
+
+    if (duplicateEmail) {
+        return "A member with this email already exists.";
+    }
+
+    return null;
+
+}
+
+
+/* =========================================
+   26. MEMBER REGISTRATION
+========================================= */
+
+memberForm.addEventListener("submit", function(event) {
+
+    // Prevent page refresh.
+
+    event.preventDefault();
+
+
+    // Get and clean form values.
+
+    const name = memberName.value.trim();
+
+    const email = memberEmail.value.trim().toLowerCase();
+
+    const phone = memberPhone.value.trim();
+
+
+    // Validate member information.
+
+    const validationError = validateMemberData(
+        name,
+        email,
+        phone
+    );
+
+    if (validationError) {
+
+        showMemberMessage(validationError, "error");
+
+        return;
+
+    }
+
+
+    // Register and save member.
+
+    try {
+
+        const newMember = registerMember(
+            name,
+            email,
+            phone
+        );
+
+
+        // Display success message.
+
+        showMemberMessage(
+            newMember.name + " registered successfully! Membership ID: " +
+            newMember.memberId,
+            "success"
+        );
+
+
+        // Clear the form.
+
+        memberForm.reset();
+
+
+        // Display the new record in the console for testing.
+
+        console.log("New member registered:", newMember);
+
+    } catch (error) {
+
+        console.error("Member registration failed:", error);
+
+        showMemberMessage(
+            "Could not save member data. Check browser storage and try again.",
+            "error"
+        );
+
+    }
+
+});
+
+
+/* =========================================
+   27. INITIALIZE LIBRARY
 ========================================= */
 
 // Populate category dropdown.
@@ -914,18 +1332,3 @@ displayBooks();
 // Update dashboard statistics.
 
 updateDashboardStats();
-function validateBookData(book) {
-    if (!book.title) {
-        return "Please enter a book title.";
-    }
-
-    if (!book.author) {
-        return "Please enter the author's name.";
-    }
-
-    if (!book.category) {
-        return "Please select a book category.";
-    }
-
-    return null;
-}   
