@@ -1,355 +1,373 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
 
     <title>ادارۂ تحقیقاتِ نافعہ | AbdulHaq Nafi Academy</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-    >
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <!-- Navigation -->
-    <header class="navbar">
+    <div class="app-container">
 
-        <div class="logo-container">
-            <div class="academy-seal">
+        <!-- HEADER -->
+        <header class="main-header">
+
+            <div class="brand">
                 <img
                     src="logo.png"
                     alt="AbdulHaq Nafi Academy Logo"
-                    class="seal-image"
+                    class="brand-logo"
                 >
+
+                <div class="brand-text">
+                    <h1>ادارۂ تحقیقاتِ نافعہ</h1>
+                    <p>AbdulHaq Nafi Academy</p>
+                </div>
             </div>
 
-            <div class="logo" dir="rtl">
-                <span class="logo-urdu">ادارۂـــ تحقيقاتِ نافعـة</span>
-                <span class="logo-english" dir="ltr">
-                    AbdulHaq Nafi Academy
-                </span>
-            </div>
-        </div>
+            <nav class="main-nav">
+                <a href="#dashboard" class="nav-link active">Dashboard</a>
+                <a href="#books" class="nav-link">Books</a>
+                <a href="#members" class="nav-link">Members</a>
+                <a href="#reports" class="nav-link">Reports</a>
+            </nav>
 
-        <nav class="navigation" aria-label="Main Navigation">
-            <a href="#" class="active">Dashboard</a>
-            <a href="#allBooks">Books</a>
-            <a href="#members">Members</a>
-            <a href="#">Reports</a>
-        </nav>
-
-    </header>
+        </header>
 
 
-    <main>
+        <main class="main-content">
 
-        <!-- Dashboard Introduction -->
-        <section class="hero">
+            <!-- DASHBOARD HERO -->
+            <section class="hero-section" id="dashboard">
 
-            <h1>Welcome to Library Dashboard 👋</h1>
+                <div class="hero-content">
+                    <span class="eyebrow">LIBRARY MANAGEMENT SYSTEM</span>
 
-            <p>
-                Manage books, members, and borrowing from one modern platform.
-            </p>
+                    <h2>Welcome to Library Dashboard</h2>
 
-            <!-- Add Book Form -->
-            <form id="bookForm" novalidate>
+                    <p>
+                        Manage your library resources, books and members
+                        through one organized platform.
+                    </p>
+                </div>
 
-                <div class="form-grid">
+            </section>
 
-                    <div class="form-group">
-                        <label for="bookTitle">Book Title</label>
-                        <input
-                            type="text"
-                            id="bookTitle"
-                            placeholder="Enter book title"
-                            autocomplete="off"
-                        >
+
+            <!-- DASHBOARD STATISTICS -->
+            <section class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div>
+                        <p class="stat-label">Total Books</p>
+                        <h3 id="totalBooks">0</h3>
+                    </div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon">📗</div>
+                    <div>
+                        <p class="stat-label">Available Books</p>
+                        <h3 id="availableBooks">0</h3>
+                    </div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon">📖</div>
+                    <div>
+                        <p class="stat-label">Borrowed Books</p>
+                        <h3 id="borrowedBooks">0</h3>
+                    </div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon">⏰</div>
+                    <div>
+                        <p class="stat-label">Overdue Books</p>
+                        <h3 id="overdueBooks">0</h3>
+                    </div>
+                </article>
+
+            </section>
+
+
+            <!-- BOOK REGISTRATION -->
+            <section class="content-section" id="book-registration">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">BOOK MANAGEMENT</span>
+                        <h2>Register a New Book</h2>
+                        <p>Add a book to the academy library collection.</p>
+                    </div>
+                </div>
+
+                <form id="bookForm" class="form-card">
+
+                    <input type="hidden" id="editingBookId">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="bookTitle">Book Title</label>
+                            <input
+                                type="text"
+                                id="bookTitle"
+                                placeholder="Enter book title"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bookAuthor">Author</label>
+                            <input
+                                type="text"
+                                id="bookAuthor"
+                                placeholder="Enter author's name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bookISBN">ISBN</label>
+                            <input
+                                type="text"
+                                id="bookISBN"
+                                placeholder="Enter ISBN"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bookCategory">Category</label>
+                            <select id="bookCategory" required>
+                                <option value="">Select a category</option>
+                                <option value="Islamic Studies">Islamic Studies</option>
+                                <option value="Fiction">Fiction</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Science">Science</option>
+                                <option value="History">History</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
                     </div>
 
-                    <div class="form-group">
-                        <label for="bookAuthor">Author Name</label>
-                        <input
-                            type="text"
-                            id="bookAuthor"
-                            placeholder="Enter author name"
-                            autocomplete="off"
+                    <div class="form-actions">
+                        <button type="submit" id="bookSubmitButton" class="primary-button">
+                            Add Book
+                        </button>
+
+                        <button
+                            type="button"
+                            id="cancelEditButton"
+                            class="secondary-button hidden"
                         >
+                            Cancel Edit
+                        </button>
                     </div>
 
-                    <div class="form-group">
-                        <label for="bookISBN">ISBN (Optional)</label>
-                        <input
-                            type="text"
-                            id="bookISBN"
-                            placeholder="Enter ISBN"
-                            autocomplete="off"
-                        >
+                    <p id="bookMessage" class="form-message" aria-live="polite"></p>
+
+                </form>
+
+            </section>
+
+
+            <!-- RECENT BOOKS -->
+            <section class="content-section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">COLLECTION</span>
+                        <h2>Recently Added Books</h2>
+                        <p>Your latest additions to the library.</p>
+                    </div>
+                </div>
+
+                <div id="recentBooksList" class="recent-books-grid">
+                    <!-- Generated by JavaScript -->
+                </div>
+
+            </section>
+
+
+            <!-- ALL BOOKS -->
+            <section class="content-section" id="books">
+
+                <div class="section-heading section-heading-row">
+
+                    <div>
+                        <span class="section-eyebrow">BOOK INVENTORY</span>
+                        <h2>All Books</h2>
+                        <p>Search, filter and manage your book collection.</p>
                     </div>
 
-                    <div class="form-group">
-                        <label for="bookCategory">Book Category</label>
-                        <select id="bookCategory">
-                            <option value="" selected disabled>
-                                Select a category
-                            </option>
-                            <option value="Islamic Studies">Islamic Studies</option>
-                            <option value="Self Development">Self Development</option>
-                            <option value="Pharmacy">Pharmacy</option>
-                            <option value="History">History</option>
-                            <option value="Fiction">Fiction</option>
-                            <option value="Finance">Finance</option>
+                    <button
+                        type="button"
+                        id="secondAddBookButton"
+                        class="primary-button"
+                    >
+                        + Add New Book
+                    </button>
+
+                </div>
+
+
+                <!-- SEARCH AND FILTER -->
+                <div class="toolbar">
+
+                    <div class="search-wrapper">
+                        <input
+                            type="search"
+                            id="bookSearch"
+                            placeholder="Search books by title, author or ISBN..."
+                            aria-label="Search books"
+                        >
+
+                        <button
+                            type="button"
+                            id="searchButton"
+                            class="search-button"
+                        >
+                            Search
+                        </button>
+                    </div>
+
+                    <div class="filter-wrapper">
+                        <label for="categoryFilterSelect">Category</label>
+
+                        <select id="categoryFilterSelect">
+                            <option value="all">All Categories</option>
                         </select>
                     </div>
 
                 </div>
 
-                <button class="btn primary-btn" type="submit">
-                    + Add New Book
-                </button>
 
-                <p id="bookMessage" role="status" aria-live="polite"></p>
+                <div id="bookList" class="book-grid">
+                    <!-- Book cards generated by JavaScript -->
+                </div>
 
-            </form>
-
-        </section>
+            </section>
 
 
-        <!-- Dashboard Statistics -->
-        <section class="stats" aria-label="Library Statistics">
+            <!-- MEMBER REGISTRATION -->
+            <section class="content-section" id="members">
 
-            <div class="card">
-                <span aria-hidden="true">📚</span>
-                <p>Total Books</p>
-                <strong id="totalBooks">2548</strong>
-            </div>
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">MEMBER MANAGEMENT</span>
+                        <h2>Register a New Member</h2>
+                        <p>Add a student, researcher or library member.</p>
+                    </div>
+                </div>
 
-            <div class="card">
-                <span aria-hidden="true">🟢</span>
-                <p>Available</p>
-                <strong id="availableBooks">2106</strong>
-            </div>
+                <form id="memberForm" class="form-card">
 
-            <div class="card">
-                <span aria-hidden="true">📖</span>
-                <p>Borrowed</p>
-                <strong id="borrowedBooks">386</strong>
-            </div>
+                    <div class="form-grid">
 
-            <div class="card">
-                <span aria-hidden="true">⚠️</span>
-                <p>Overdue</p>
-                <strong id="overdueBooks">56</strong>
-            </div>
+                        <div class="form-group">
+                            <label for="memberName">Full Name</label>
+                            <input
+                                type="text"
+                                id="memberName"
+                                placeholder="Enter full name"
+                                required
+                            >
+                        </div>
 
-        </section>
+                        <div class="form-group">
+                            <label for="memberEmail">Email Address</label>
+                            <input
+                                type="email"
+                                id="memberEmail"
+                                placeholder="example@email.com"
+                                required
+                            >
+                        </div>
 
+                        <div class="form-group">
+                            <label for="memberPhone">Phone Number</label>
+                            <input
+                                type="tel"
+                                id="memberPhone"
+                                placeholder="Enter phone number"
+                                required
+                            >
+                        </div>
 
-        <!-- Search Section -->
-        <section class="search-section">
-
-            <div class="search-box">
-                <input
-                    type="text"
-                    id="bookSearch"
-                    placeholder="Search books by title, author or ISBN..."
-                    aria-label="Search books"
-                >
-
-                <button class="search-button" type="button">
-                    🔍 Search
-                </button>
-            </div>
-
-        </section>
-
-
-        <!-- Recently Added Books -->
-        <section class="recent-books">
-
-            <div class="section-header">
-                <h2>Recently Added Books</h2>
-                <a href="#allBooks">View All →</a>
-            </div>
-
-            <div class="book-grid">
-
-                <div class="book-card">
-                    <div class="book-cover" aria-hidden="true">📕</div>
-                    <h3>Atomic Habits</h3>
-                    <p>James Clear</p>
-
-                    <div class="book-meta">
-                        <p><strong>ISBN:</strong> 978-0735211292</p>
-                        <p><strong>Category:</strong> Self Development</p>
-                        <p><strong>Shelf:</strong> A-12</p>
                     </div>
 
-                    <span class="status available">Available</span>
-                </div>
-
-                <div class="book-card">
-                    <div class="book-cover" aria-hidden="true">📘</div>
-                    <h3>The 7 Habits of Highly Effective People</h3>
-                    <p>Stephen Covey</p>
-
-                    <div class="book-meta">
-                        <p><strong>ISBN:</strong> 978-0671708638</p>
-                        <p><strong>Category:</strong> Self Development</p>
-                        <p><strong>Shelf:</strong> A-14</p>
-                    </div>
-
-                    <span class="status borrowed">Borrowed</span>
-                </div>
-
-                <div class="book-card">
-                    <div class="book-cover" aria-hidden="true">📗</div>
-                    <h3>The Power of Now</h3>
-                    <p>Eckhart Tolle</p>
-
-                    <div class="book-meta">
-                        <p><strong>ISBN:</strong> 978-1577314807</p>
-                        <p><strong>Category:</strong> Spirituality</p>
-                        <p><strong>Shelf:</strong> B-03</p>
-                    </div>
-
-                    <span class="status available">Available</span>
-                </div>
-
-                <div class="book-card">
-                    <div class="book-cover" aria-hidden="true">📙</div>
-                    <h3>Deep Work</h3>
-                    <p>Cal Newport</p>
-
-                    <div class="book-meta">
-                        <p><strong>ISBN:</strong> 978-1455586699</p>
-                        <p><strong>Category:</strong> Productivity</p>
-                        <p><strong>Shelf:</strong> C-01</p>
-                    </div>
-
-                    <span class="status overdue">Overdue</span>
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- All Books -->
-        <section class="books-section" id="allBooks">
-
-            <div class="books-header">
-
-                <div>
-                    <h2>All Books</h2>
-                    <p>Browse and manage books in the library.</p>
-                </div>
-
-                <button
-                    class="add-book-button"
-                    id="secondAddBookButton"
-                    type="button"
-                >
-                    + Add New Book
-                </button>
-
-            </div>
-
-            <!-- Book Category Filter -->
-            <div class="book-filters">
-
-                <div class="filter-category">
-                    <label for="categoryFilterSelect">
-                        Filter by Category
-                    </label>
-
-                    <select id="categoryFilterSelect">
-                        <option value="All">All Categories</option>
-                    </select>
-                </div>
-
-            </div>
-
-            <!-- JavaScript-generated books appear here -->
-            <div id="bookList" aria-live="polite"></div>
-
-        </section>
-
-
-        <!-- MEMBER MANAGEMENT SECTION -->
-        <section class="member-section" id="members">
-
-            <div class="section-header">
-                <div>
-                    <h2>Member Management</h2>
-                    <p>Register and manage library members.</p>
-                </div>
-            </div>
-
-            <!-- Member Registration Form -->
-            <form id="memberForm" novalidate>
-
-                <div class="form-grid">
-
-                    <div class="form-group">
-                        <label for="memberName">Full Name</label>
-                        <input
-                            type="text"
-                            id="memberName"
-                            placeholder="Enter full name"
-                            autocomplete="name"
-                            required
+                    <div class="form-actions">
+                        <button
+                            type="submit"
+                            id="memberSubmitButton"
+                            class="primary-button"
                         >
+                            Register Member
+                        </button>
                     </div>
 
-                    <div class="form-group">
-                        <label for="memberEmail">Email Address</label>
-                        <input
-                            type="email"
-                            id="memberEmail"
-                            placeholder="Enter email address"
-                            autocomplete="email"
-                            required
-                        >
-                    </div>
+                    <p id="memberMessage" class="form-message" aria-live="polite"></p>
 
-                    <div class="form-group">
-                        <label for="memberPhone">Phone Number</label>
-                        <input
-                            type="tel"
-                            id="memberPhone"
-                            placeholder="Enter phone number"
-                            autocomplete="tel"
-                            required
-                        >
-                    </div>
+                </form>
 
+            </section>
+
+
+            <!-- REPORTS PLACEHOLDER -->
+            <section class="content-section" id="reports">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">ANALYTICS</span>
+                        <h2>Reports</h2>
+                        <p>
+                            Library reporting and analytics will be developed
+                            in a later project phase.
+                        </p>
+                    </div>
                 </div>
 
-                <p id="memberMessage" role="status" aria-live="polite"></p>
+                <div class="placeholder-card">
+                    <div class="placeholder-icon">📊</div>
+                    <h3>Reports Module</h3>
+                    <p>
+                        This section will eventually provide inventory
+                        reports, borrowing history and library statistics.
+                    </p>
+                </div>
 
-                <button
-                    type="submit"
-                    class="btn primary-btn"
-                    id="memberSubmitButton"
-                >
-                    + Register Member
-                </button>
+            </section>
 
-            </form>
+        </main>
 
-        </section>
 
-    </main>
+        <!-- FOOTER -->
+        <footer class="main-footer">
+            <p>
+                © <span id="currentYear"></span>
+                AbdulHaq Nafi Academy. All rights reserved.
+            </p>
+
+            <p>Library Management System</p>
+        </footer>
+
+    </div>
+
 
     <script src="script.js"></script>
 
