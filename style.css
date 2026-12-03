@@ -211,18 +211,26 @@ body {
     box-shadow: var(--shadow);
 }
 
+
 .hero-section::after {
     content: "علم";
+
     position: absolute;
     right: 45px;
     top: 50%;
+
     transform: translateY(-50%);
 
     font-family: "Amiri", serif;
-    font-size: 110px;
-    opacity: 0.07;
+    font-size: 150px;
+    font-weight: 700;
+    line-height: 1;
+
+    color: #ffffff;
+    opacity: 0.09;
 
     pointer-events: none;
+    z-index: 0;
 }
 
 .hero-content {
@@ -869,7 +877,8 @@ button:disabled {
 
     .hero-section::after {
         right: 15px;
-        font-size: 80px;
+        font-size: 95px;
+        opacity: 0.08;
     }
 
     .hero-content p {
