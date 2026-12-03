@@ -49,6 +49,124 @@ body {
     line-height: 1.6;
 }
 
+/* =========================================
+   3. HEADER AND BRAND
+========================================= */
+
+.main-header {
+    width: 100%;
+    min-height: 96px;
+    padding: 15px 4%;
+
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+.brand-logo {
+    display: block;
+
+    width: 60px;
+    height: 60px;
+
+    object-fit: contain;
+    object-position: center;
+
+    flex-shrink: 0;
+}
+
+.brand-text {
+    width: 270px;
+    max-width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+}
+
+.brand-text h1 {
+    width: 100%;
+
+    font-family: "Amiri", serif;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.35;
+
+    color: var(--primary);
+
+    text-align: center;
+    white-space: nowrap;
+}
+
+.brand-text p {
+    width: 100%;
+
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+
+    color: var(--muted);
+
+    letter-spacing: 0.3px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   4. NAVIGATION
+========================================= */
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+
+    text-decoration: none;
+
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+
+    padding: 10px 15px;
+    border-radius: 8px;
+
+    white-space: nowrap;
+
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #f1f5f9;
+    color: var(--primary);
+}
 
 /* =========================================
    2. GENERAL LAYOUT
@@ -70,80 +188,6 @@ body {
     scroll-margin-top: 25px;
 }
 
-
-/* =========================================
-   3. HEADER AND BRAND
-========================================= */
-
-.main-header {
-    width: 100%;
-    min-height: 88px;
-    padding: 15px 4%;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 25px;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    min-width: 0;
-}
-
-.brand-logo {
-    width: 55px;
-    height: 55px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
-.brand-text h1 {
-    font-family: "Amiri", serif;
-    font-size: 25px;
-    line-height: 1.4;
-    color: var(--primary);
-}
-
-.brand-text p {
-    font-size: 12px;
-    color: var(--muted);
-    letter-spacing: 0.5px;
-}
-
-
-/* =========================================
-   4. NAVIGATION
-========================================= */
-
-.main-nav {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.nav-link {
-    text-decoration: none;
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 600;
-
-    padding: 10px 15px;
-    border-radius: 8px;
-
-    transition: 0.2s ease;
-}
-
-.nav-link:hover,
-.nav-link.active {
-    background: #f1f5f9;
-    color: var(--primary);
-}
 
 
 /* =========================================
@@ -718,7 +762,6 @@ button:disabled {
     margin-top: 4px;
 }
 
-
 /* =========================================
    17. TABLET RESPONSIVENESS
 ========================================= */
@@ -727,6 +770,24 @@ button:disabled {
 
     .main-header {
         padding: 15px 3%;
+        gap: 15px;
+    }
+
+    .brand-text {
+        width: 240px;
+    }
+
+    .brand-text h1 {
+        font-size: 24px;
+    }
+
+    .main-nav {
+        gap: 4px;
+    }
+
+    .nav-link {
+        padding: 9px 10px;
+        font-size: 13px;
     }
 
     .main-content {
@@ -756,23 +817,43 @@ button:disabled {
 
     .main-header {
         flex-direction: column;
-        align-items: stretch;
+        align-items: center;
         gap: 15px;
+        padding: 17px 4%;
     }
 
     .brand {
         justify-content: center;
+        width: 100%;
+    }
+
+    .brand-logo {
+        width: 56px;
+        height: 56px;
+    }
+
+    .brand-text {
+        width: 260px;
+    }
+
+    .brand-text h1 {
+        font-size: 25px;
+    }
+
+    .brand-text p {
+        font-size: 12px;
     }
 
     .main-nav {
+        width: 100%;
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 5px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
     }
 
     .nav-link {
         text-align: center;
-        padding: 9px 5px;
+        padding: 10px 4px;
         font-size: 12px;
     }
 
@@ -822,31 +903,45 @@ button:disabled {
         font-size: 14px;
     }
 
-    .main-content {
-        width: 92%;
-        padding-top: 17px;
+    .main-header {
+        padding: 15px 12px;
+    }
+
+    .brand {
+        gap: 10px;
     }
 
     .brand-logo {
-        width: 46px;
-        height: 46px;
+        width: 48px;
+        height: 48px;
+    }
+
+    .brand-text {
+        width: min(250px, calc(100% - 58px));
     }
 
     .brand-text h1 {
-        font-size: 21px;
+        font-size: 22px;
     }
 
     .brand-text p {
-        font-size: 10px;
+        font-size: 11px;
+        letter-spacing: 0;
     }
 
     .main-nav {
         grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
     }
 
     .nav-link {
         font-size: 11px;
-        padding: 9px 3px;
+        padding: 9px 2px;
+    }
+
+    .main-content {
+        width: 92%;
+        padding-top: 17px;
     }
 
     .hero-section {
@@ -961,12 +1056,25 @@ button:disabled {
 
 @media (max-width: 360px) {
 
+    .brand {
+        gap: 7px;
+    }
+
+    .brand-logo {
+        width: 42px;
+        height: 42px;
+    }
+
+    .brand-text {
+        width: calc(100% - 49px);
+    }
+
     .brand-text h1 {
-        font-size: 18px;
+        font-size: 19px;
     }
 
     .brand-text p {
-        font-size: 9px;
+        font-size: 10px;
     }
 
     .nav-link {
@@ -987,7 +1095,6 @@ button:disabled {
     }
 
 }
-
 
 /* =========================================
    21. ACCESSIBILITY
