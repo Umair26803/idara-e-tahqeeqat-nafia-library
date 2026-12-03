@@ -514,30 +514,31 @@ bookForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
 
-    // Get form values.
+    // Get and clean form values.
 
-    const title = bookTitle.value.trim();
+const bookData = {
+    title: bookTitle.value.trim(),
+    author: bookAuthor.value.trim(),
+    isbn: bookISBN.value.trim(),
+    category: bookCategory.value.trim()
+};
 
-    const author = bookAuthor.value.trim();
 
-    const isbn = bookISBN.value.trim();
+// Validate required fields.
 
-    const category = bookCategory.value;
+const validationError = validateBookData(bookData);
+
+if (validationError) {
+
+    showMessage(validationError, "error");
+
+    return;
+}
 
 
-    // Validate required fields.
+// Extract validated values.
 
-    if (!title || !author || !category) {
-
-        showMessage(
-            "Please fill in all required fields.",
-            "error"
-        );
-
-        return;
-
-    }
-
+const { title, author, isbn, category } = bookData;
 
     // Validate ISBN if provided.
 
@@ -764,18 +765,6 @@ bookList.addEventListener("click", function(event) {
         behavior: "smooth",
         block: "center",
     });
-    const bookData = {
-        title: bookTitle.value.trim(),
-        author: bookAuthor.value.trim(),
-        isbn: bookISBN.value.trim(),
-        category: bookCategory.value.trim()
-    };  
-    const validationError = validateBookData(bookData);
-    if (validationError) {
-        showMessage(validationError, "error");
-        return;
-    }   
-
 
     // Focus on the title field.
 
