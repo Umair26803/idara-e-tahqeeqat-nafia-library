@@ -1138,3 +1138,73 @@ select:focus-visible {
         grid-template-columns: 1fr;
     }
 }
+/* =========================================
+   23. ADDITIONAL ACCESSIBILITY AND POLISH
+========================================= */
+
+/* Consistent disabled-button behaviour */
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+}
+
+/* Better keyboard navigation */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(177, 138, 69, 0.5);
+    outline-offset: 3px;
+}
+
+/* Prevent long member details from breaking cards */
+
+.member-card,
+.book-card,
+.recent-book-card {
+    overflow-wrap: anywhere;
+}
+
+/* Better scrolling when navigating to sections */
+
+#dashboard,
+#books,
+#members,
+#reports,
+#book-registration,
+#member-directory {
+    scroll-margin-top: 25px;
+}
+
+/* Respect users who prefer reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Small-screen form and button improvements */
+
+@media (max-width: 480px) {
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions button {
+        width: 100%;
+    }
+
+    .member-card,
+    .book-card {
+        padding: 17px;
+    }
+}

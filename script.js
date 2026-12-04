@@ -1,3 +1,4 @@
+
 /* =========================================
    1. INITIAL BOOK DATA
 ========================================= */
@@ -216,12 +217,16 @@ function normalizeBook(book = {}) {
     ) || "Available";
 
     return {
+        ...book,
+
         id: String(book.id || generateId("book")),
         title: String(book.title || "").trim(),
         author: String(book.author || "").trim(),
         category: String(book.category || "Other").trim(),
         isbn: String(book.isbn || "").trim(),
-        status: validStatus
+        status: validStatus,
+
+        createdAt: String(book.createdAt || "")
     };
 }
 
@@ -232,6 +237,8 @@ function normalizeMember(member = {}) {
     }
 
     return {
+        ...member,
+
         id: String(member.id || generateId("member")),
         name: String(member.name || "").trim(),
         memberId: String(member.memberId || "").trim(),
@@ -260,12 +267,52 @@ let members = loadFromStorage(
 
 
 /* =========================================
-   8. MEMBER ID REPAIR
+   8. REPAIR DUPLICATE AND MISSING IDS
 ========================================= */
+
+function repairBookIds() {
+    const usedIds = new Set();
+    let changed = false;
+
+    books.forEach(book => {
+        if (!book.id || usedIds.has(book.id)) {
+            book.id = generateId("book");
+            changed = true;
+        }
+
+        usedIds.add(book.id);
+    });
+
+    if (changed && !saveToStorage(BOOK_STORAGE_KEY, books)) {
+        console.error("Unable to save repaired book IDs.");
+    }
+}
+
+
+function repairMemberIds() {
+    const usedIds = new Set();
+    let changed = false;
+
+    members.forEach(member => {
+        if (!member.id || usedIds.has(member.id)) {
+            member.id = generateId("member");
+            changed = true;
+        }
+
+        usedIds.add(member.id);
+    });
+
+    if (changed && !saveToStorage(MEMBER_STORAGE_KEY, members)) {
+        console.error("Unable to save repaired member IDs.");
+    }
+}
+
 
 function repairMemberNumbers() {
     let highestNumber = 0;
     let changed = false;
+
+    const usedNumbers = new Set();
 
     members.forEach(member => {
         const match = member.memberId.match(/^MBR-(\d+)$/);
@@ -278,17 +325,11 @@ function repairMemberNumbers() {
         }
     });
 
-    const usedNumbers = new Set(
-        members
-            .map(member => {
-                const match = member.memberId.match(/^MBR-(\d+)$/);
-                return match ? Number(match[1]) : null;
-            })
-            .filter(number => number !== null)
-    );
-
     members.forEach(member => {
-        if (!/^MBR-\d+$/.test(member.memberId)) {
+        const match = member.memberId.match(/^MBR-(\d+)$/);
+        const number = match ? Number(match[1]) : null;
+
+        if (number === null || usedNumbers.has(number)) {
             do {
                 highestNumber++;
             } while (usedNumbers.has(highestNumber));
@@ -298,16 +339,20 @@ function repairMemberNumbers() {
 
             usedNumbers.add(highestNumber);
             changed = true;
+
+        } else {
+            usedNumbers.add(number);
         }
     });
 
-    if (changed) {
-        if (!saveToStorage(MEMBER_STORAGE_KEY, members)) {
-            console.error("Unable to save repaired member IDs.");
-        }
+    if (changed && !saveToStorage(MEMBER_STORAGE_KEY, members)) {
+        console.error("Unable to save repaired member numbers.");
     }
 }
 
+
+repairBookIds();
+repairMemberIds();
 repairMemberNumbers();
 
 
@@ -339,16 +384,49 @@ function generateMemberNumber() {
 
 function normalizeISBN(isbn) {
     return String(isbn)
-        .replace(/[^0-9Xx]/g, "")
+        .replace(/[\s-]/g, "")
         .toUpperCase();
 }
 
 
-function isValidISBNLength(isbn) {
+function isValidISBN(isbn) {
     const cleanISBN = normalizeISBN(isbn);
 
-    return cleanISBN.length === 10 ||
-           cleanISBN.length === 13;
+    /* ISBN-10 validation */
+
+    if (/^\d{9}[\dX]$/.test(cleanISBN)) {
+        let sum = 0;
+
+        for (let i = 0; i < 10; i++) {
+            const character = cleanISBN[i];
+
+            const value = character === "X"
+                ? 10
+                : Number(character);
+
+            sum += value * (10 - i);
+        }
+
+        return sum % 11 === 0;
+    }
+
+    /* ISBN-13 validation */
+
+    if (/^\d{13}$/.test(cleanISBN)) {
+        let sum = 0;
+
+        for (let i = 0; i < 12; i++) {
+            const weight = i % 2 === 0 ? 1 : 3;
+
+            sum += Number(cleanISBN[i]) * weight;
+        }
+
+        const checkDigit = (10 - (sum % 10)) % 10;
+
+        return checkDigit === Number(cleanISBN[12]);
+    }
+
+    return false;
 }
 
 
@@ -451,6 +529,7 @@ function createBookCard(book) {
     editButton.dataset.action = "edit";
     editButton.dataset.id = book.id;
     editButton.textContent = "Edit";
+    editButton.setAttribute("aria-label", `Edit ${book.title}`);
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
@@ -458,6 +537,7 @@ function createBookCard(book) {
     deleteButton.dataset.action = "delete";
     deleteButton.dataset.id = book.id;
     deleteButton.textContent = "Delete";
+    deleteButton.setAttribute("aria-label", `Delete ${book.title}`);
 
     actions.append(editButton, deleteButton);
     footer.append(status, actions);
@@ -503,7 +583,14 @@ function displayBooks(bookArray) {
 function displayRecentBooks() {
     recentBooksList.innerHTML = "";
 
-    const recentBooks = [...books].slice(-4).reverse();
+    const recentBooks = [...books]
+        .sort((a, b) => {
+            const dateA = Date.parse(a.createdAt) || 0;
+            const dateB = Date.parse(b.createdAt) || 0;
+
+            return dateB - dateA;
+        })
+        .slice(0, 4);
 
     if (recentBooks.length === 0) {
         const emptyMessage = document.createElement("p");
@@ -681,6 +768,8 @@ function editBook(bookId) {
     document.getElementById("book-registration").scrollIntoView({
         behavior: "smooth"
     });
+
+    bookTitleInput.focus({ preventScroll: true });
 }
 
 
@@ -737,10 +826,43 @@ bookForm.addEventListener("submit", function (event) {
         return;
     }
 
-    if (!isValidISBNLength(isbn)) {
+    if (title.length < 2 || author.length < 2) {
         showMessage(
             bookMessage,
-            "ISBN must contain 10 or 13 characters (excluding spaces and hyphens).",
+            "Book title and author must contain at least 2 characters.",
+            "error"
+        );
+
+        return;
+    }
+
+    const existingBook = editingId
+        ? books.find(book => book.id === editingId)
+        : null;
+
+    if (editingId && !existingBook) {
+        showMessage(
+            bookMessage,
+            "The book you are trying to edit no longer exists.",
+            "error"
+        );
+
+        return;
+    }
+
+    /*
+       An unchanged legacy ISBN is allowed during editing.
+       A new or changed ISBN must pass checksum validation.
+    */
+
+    const unchangedLegacyISBN =
+        existingBook &&
+        normalizeISBN(existingBook.isbn) === normalizeISBN(isbn);
+
+    if (!unchangedLegacyISBN && !isValidISBN(isbn)) {
+        showMessage(
+            bookMessage,
+            "Please enter a valid ISBN-10 or ISBN-13.",
             "error"
         );
 
@@ -761,20 +883,6 @@ bookForm.addEventListener("submit", function (event) {
     /* UPDATE EXISTING BOOK */
 
     if (editingId) {
-        const existingBook = books.find(
-            book => book.id === editingId
-        );
-
-        if (!existingBook) {
-            showMessage(
-                bookMessage,
-                "The book you are trying to edit no longer exists.",
-                "error"
-            );
-
-            return;
-        }
-
         const updatedBooks = books.map(book => {
             if (book.id === editingId) {
                 return {
@@ -818,7 +926,8 @@ bookForm.addEventListener("submit", function (event) {
         author,
         isbn,
         category,
-        status: "Available"
+        status: "Available",
+        createdAt: new Date().toISOString()
     };
 
     const updatedBooks = [...books, newBook];
@@ -849,7 +958,7 @@ bookForm.addEventListener("submit", function (event) {
 bookList.addEventListener("click", function (event) {
     const button = event.target.closest("button[data-action]");
 
-    if (!button) return;
+    if (!button || !bookList.contains(button)) return;
 
     const bookId = button.dataset.id;
     const action = button.dataset.action;
@@ -913,7 +1022,7 @@ secondAddBookButton.addEventListener("click", function () {
         behavior: "smooth"
     });
 
-    bookTitleInput.focus();
+    bookTitleInput.focus({ preventScroll: true });
 });
 
 
@@ -963,20 +1072,20 @@ function isDuplicateEmail(email) {
     );
 }
 
+
 /* =========================================
-   MEMBER DIRECTORY DISPLAY
+   29. MEMBER DIRECTORY DISPLAY
 ========================================= */
 
 function displayMembers() {
-
     memberList.innerHTML = "";
 
     if (members.length === 0) {
-
         const emptyMessage = document.createElement("p");
 
         emptyMessage.className = "empty-message";
-        emptyMessage.textContent = "No members have been registered yet.";
+        emptyMessage.textContent =
+            "No members have been registered yet.";
 
         memberList.appendChild(emptyMessage);
 
@@ -986,7 +1095,6 @@ function displayMembers() {
     const fragment = document.createDocumentFragment();
 
     members.forEach(member => {
-
         const card = document.createElement("article");
         card.className = "member-card";
 
@@ -1019,14 +1127,14 @@ function displayMembers() {
         );
 
         fragment.appendChild(card);
-
     });
 
     memberList.appendChild(fragment);
-
 }
+
+
 /* =========================================
-   29. MEMBER REGISTRATION
+   30. MEMBER REGISTRATION
 ========================================= */
 
 memberForm.addEventListener("submit", function (event) {
@@ -1040,6 +1148,16 @@ memberForm.addEventListener("submit", function (event) {
         showMessage(
             memberMessage,
             "Please complete all member fields.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (name.length < 2) {
+        showMessage(
+            memberMessage,
+            "Please enter a full name.",
             "error"
         );
 
@@ -1111,24 +1229,41 @@ memberForm.addEventListener("submit", function (event) {
 
 
 /* =========================================
-   30. NAVIGATION ACTIVE STATE
+   31. NAVIGATION ACTIVE STATE
 ========================================= */
 
 const navigationLinks = document.querySelectorAll(".nav-link");
 
+
+function updateActiveNavigation() {
+    const currentHash = window.location.hash || "#dashboard";
+
+    navigationLinks.forEach(link => {
+        const isActive = link.getAttribute("href") === currentHash;
+
+        link.classList.toggle("active", isActive);
+
+        if (isActive) {
+            link.setAttribute("aria-current", "location");
+        } else {
+            link.removeAttribute("aria-current");
+        }
+    });
+}
+
+
 navigationLinks.forEach(link => {
     link.addEventListener("click", function () {
-        navigationLinks.forEach(navLink => {
-            navLink.classList.remove("active");
-        });
-
-        this.classList.add("active");
+        updateActiveNavigation();
     });
 });
 
 
+window.addEventListener("hashchange", updateActiveNavigation);
+
+
 /* =========================================
-   31. CURRENT YEAR
+   32. CURRENT YEAR
 ========================================= */
 
 if (currentYearElement) {
@@ -1137,19 +1272,20 @@ if (currentYearElement) {
 
 
 /* =========================================
-   32. INITIAL APPLICATION RENDER
+   33. INITIAL APPLICATION RENDER
 ========================================= */
 
 function initializeApplication() {
-
     refreshBookInterface();
 
     displayMembers();
 
+    updateActiveNavigation();
+
     console.log("AH Nafi Academy Library System initialized.");
     console.log("Books loaded:", books.length);
     console.log("Members loaded:", members.length);
-
 }
+
 
 initializeApplication();
