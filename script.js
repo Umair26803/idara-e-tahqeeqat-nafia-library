@@ -71,7 +71,7 @@ const defaultMembers = [
 
 const BOOK_STORAGE_KEY = "libraryBooks";
 const MEMBER_STORAGE_KEY = "libraryMembers";
-
+const BOOK_COPIES_STORAGE_KEY = "libraryBookCopies";
 
 /* =========================================
    4. DOM ELEMENTS
