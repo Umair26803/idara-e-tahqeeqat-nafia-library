@@ -106,10 +106,18 @@ const secondAddBookButton = document.getElementById("secondAddBookButton");
 
 /* Member elements */
 
+/* Member elements */
+
 const memberForm = document.getElementById("memberForm");
 const memberNameInput = document.getElementById("memberName");
 const memberEmailInput = document.getElementById("memberEmail");
 const memberPhoneInput = document.getElementById("memberPhone");
+
+const editingMemberIdInput = document.getElementById("editingMemberId");
+
+const memberSubmitButton = document.getElementById("memberSubmitButton");
+const cancelMemberEditButton = document.getElementById("cancelMemberEditButton");
+
 const memberMessage = document.getElementById("memberMessage");
 const memberList = document.getElementById("memberList");
 
@@ -1064,17 +1072,71 @@ function isValidPhone(phone) {
 }
 
 
-function isDuplicateEmail(email) {
+function isDuplicateEmail(email, excludeMemberId = "") {
     const normalizedEmail = email.trim().toLowerCase();
 
     return members.some(member =>
-        member.email.trim().toLowerCase() === normalizedEmail
+        member.email.trim().toLowerCase() === normalizedEmail &&
+        member.id !== excludeMemberId
     );
 }
 
 
+
 /* =========================================
-   29. MEMBER DIRECTORY DISPLAY
+   29. RESET MEMBER FORM
+========================================= */
+
+function resetMemberForm() {
+    memberForm.reset();
+
+    editingMemberIdInput.value = "";
+
+    memberSubmitButton.textContent = "Register Member";
+    cancelMemberEditButton.classList.add("hidden");
+
+    clearMessage(memberMessage);
+}
+
+
+/* =========================================
+   30. EDIT MEMBER
+========================================= */
+
+function editMember(memberId) {
+    const member = members.find(item => item.id === memberId);
+
+    if (!member) {
+        showMessage(
+            memberMessage,
+            "Member could not be found.",
+            "error"
+        );
+
+        return;
+    }
+
+    editingMemberIdInput.value = member.id;
+
+    memberNameInput.value = member.name;
+    memberEmailInput.value = member.email;
+    memberPhoneInput.value = member.phone;
+
+    memberSubmitButton.textContent = "Update Member";
+    cancelMemberEditButton.classList.remove("hidden");
+
+    clearMessage(memberMessage);
+
+    document.getElementById("members").scrollIntoView({
+        behavior: "smooth"
+    });
+
+    memberNameInput.focus({ preventScroll: true });
+}
+
+
+/* =========================================
+   31. MEMBER DIRECTORY DISPLAY
 ========================================= */
 
 function displayMembers() {
@@ -1117,13 +1179,45 @@ function displayMembers() {
         status.className = "member-status";
         status.textContent = member.status;
 
+        const actions = document.createElement("div");
+        actions.className = "member-actions";
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "member-edit-button";
+        editButton.textContent = "Edit";
+        editButton.dataset.action = "edit";
+        editButton.dataset.id = member.id;
+        editButton.setAttribute(
+            "aria-label",
+            `Edit ${member.name}`
+        );
+        
+        
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "member-delete-button";
+        deleteButton.textContent = "Delete";
+        deleteButton.dataset.action = "delete";
+        deleteButton.dataset.id = member.id;
+        deleteButton.setAttribute(
+            "aria-label",
+            `Delete ${member.name}`
+        );
+        
+        
+        actions.append(
+            editButton,
+            deleteButton
+        );
         card.append(
             name,
             memberNumber,
             email,
             phone,
             date,
-            status
+            status,
+            actions
         );
 
         fragment.appendChild(card);
@@ -1132,9 +1226,93 @@ function displayMembers() {
     memberList.appendChild(fragment);
 }
 
+/* =========================================
+   DELETE MEMBER
+========================================= */
+
+function deleteMember(memberId) {
+    const member = members.find(
+        item => item.id === memberId
+    );
+
+    if (!member) {
+        showMessage(
+            memberMessage,
+            "Member could not be found.",
+            "error"
+        );
+
+        return;
+    }
+
+    const confirmation = window.confirm(
+        `Are you sure you want to delete ${member.name} (${member.memberId})? This action cannot be undone.`
+    );
+
+    if (!confirmation) {
+        return;
+    }
+
+    const updatedMembers = members.filter(
+        item => item.id !== memberId
+    );
+
+    if (saveMembers(updatedMembers)) {
+
+        // Reset the form if this member was being edited.
+        if (editingMemberIdInput.value === memberId) {
+            resetMemberForm();
+        }
+
+        displayMembers();
+
+        showMessage(
+            memberMessage,
+            `Member ${member.memberId} deleted successfully.`,
+            "success"
+        );
+
+        console.log(
+            "Member deleted:",
+            member.memberId
+        );
+
+    } else {
+        showMessage(
+            memberMessage,
+            "Unable to delete member. Please check browser storage.",
+            "error"
+        );
+    }
+}
+
 
 /* =========================================
-   30. MEMBER REGISTRATION
+   32. MEMBER EDIT BUTTON HANDLING
+========================================= */
+
+memberList.addEventListener("click", function (event) {
+    const button = event.target.closest("button[data-action]");
+
+    if (!button || !memberList.contains(button)) {
+        return;
+    }
+
+    const action = button.dataset.action;
+    const memberId = button.dataset.id;
+
+    if (action === "edit") {
+        editMember(memberId);
+    }
+
+    if (action === "delete") {
+        deleteMember(memberId);
+    }
+});
+
+
+/* =========================================
+   33. MEMBER REGISTRATION AND UPDATING
 ========================================= */
 
 memberForm.addEventListener("submit", function (event) {
@@ -1143,6 +1321,8 @@ memberForm.addEventListener("submit", function (event) {
     const name = memberNameInput.value.trim();
     const email = memberEmailInput.value.trim();
     const phone = memberPhoneInput.value.trim();
+
+    const editingId = editingMemberIdInput.value;
 
     if (!name || !email || !phone) {
         showMessage(
@@ -1184,7 +1364,7 @@ memberForm.addEventListener("submit", function (event) {
         return;
     }
 
-    if (isDuplicateEmail(email)) {
+    if (isDuplicateEmail(email, editingId)) {
         showMessage(
             memberMessage,
             "A member with this email address already exists.",
@@ -1194,34 +1374,75 @@ memberForm.addEventListener("submit", function (event) {
         return;
     }
 
-    const newMember = {
-        id: generateId("member"),
-        name,
-        memberId: generateMemberNumber(),
-        email,
-        phone,
-        membershipDate: getLocalDate(),
-        status: "Active"
-    };
+    let updatedMembers;
+    let successMessage;
 
-    const updatedMembers = [...members, newMember];
+    if (editingId) {
+        const existingMember = members.find(
+            member => member.id === editingId
+        );
+
+        if (!existingMember) {
+            resetMemberForm();
+
+            showMessage(
+                memberMessage,
+                "Member could not be found. Please try again.",
+                "error"
+            );
+
+            return;
+        }
+
+        const updatedMember = {
+            ...existingMember,
+            name,
+            email,
+            phone
+        };
+
+        updatedMembers = members.map(member =>
+            member.id === editingId
+                ? updatedMember
+                : member
+        );
+
+        successMessage =
+            `Member ${updatedMember.memberId} updated successfully.`;
+
+    } else {
+        const newMember = {
+            id: generateId("member"),
+            name,
+            memberId: generateMemberNumber(),
+            email,
+            phone,
+            membershipDate: getLocalDate(),
+            status: "Active"
+        };
+
+        updatedMembers = [...members, newMember];
+
+        successMessage =
+            `Member registered successfully. Member ID: ${newMember.memberId}`;
+    }
 
     if (saveMembers(updatedMembers)) {
-        memberForm.reset();
+        resetMemberForm();
         displayMembers();
 
         showMessage(
             memberMessage,
-            `Member registered successfully. Member ID: ${newMember.memberId}`,
+            successMessage,
             "success"
         );
 
-        console.log("New member registered:", newMember);
+        console.log("Member data saved successfully.");
 
     } else {
         showMessage(
             memberMessage,
-            "Unable to register member. Please check browser storage.",
+            "Unable to save member data. Please check browser storage.",
             "error"
         );
     }
@@ -1229,7 +1450,16 @@ memberForm.addEventListener("submit", function (event) {
 
 
 /* =========================================
-   31. NAVIGATION ACTIVE STATE
+   34. CANCEL MEMBER EDIT
+========================================= */
+
+cancelMemberEditButton.addEventListener("click", function () {
+    resetMemberForm();
+});
+
+
+/* =========================================
+   35. NAVIGATION ACTIVE STATE
 ========================================= */
 
 const navigationLinks = document.querySelectorAll(".nav-link");

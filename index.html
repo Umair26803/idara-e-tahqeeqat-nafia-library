@@ -208,6 +208,7 @@
                 </div>
 
                 <form id="memberForm" class="form-card" novalidate>
+                    <input type="hidden" id="editingMemberId">
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="memberName">Full Name</label>
@@ -228,6 +229,10 @@
                     <div class="form-actions">
                         <button type="submit" id="memberSubmitButton" class="primary-button">
                             Register Member
+                        </button>
+                    
+                        <button type="button" id="cancelMemberEditButton" class="secondary-button hidden">
+                            Cancel Edit
                         </button>
                     </div>
 
