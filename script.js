@@ -73,6 +73,8 @@ const BOOK_STORAGE_KEY = "libraryBooks";
 const MEMBER_STORAGE_KEY = "libraryMembers";
 const BOOK_COPIES_STORAGE_KEY = "libraryBookCopies";
 
+const BOOK_COPIES_MIGRATION_KEY =
+    "libraryBookCopiesMigrationV1";
 /* =========================================
    4. DOM ELEMENTS
 ========================================= */
@@ -257,6 +259,41 @@ function normalizeMember(member = {}) {
     };
 }
 
+function normalizeBookCopy(copy = {}) {
+    // Step 1: Check that the incoming data is an object.
+    if (!copy || typeof copy !== "object" || Array.isArray(copy)) {
+        copy = {};
+    }
+
+    // Step 2: Define the statuses allowed for physical copies.
+    const allowedStatuses = ["Available", "Borrowed", "Overdue"];
+
+    // Step 3: Read and standardize the stored status.
+    const storedStatus = String(
+        copy.status || "Available"
+    ).trim().toLowerCase();
+
+    // Step 4: Use a valid status, or default to Available.
+    const validStatus = allowedStatuses.find(
+        status => status.toLowerCase() === storedStatus
+    ) || "Available";
+
+    // Step 5: Return a properly structured physical-copy record.
+    return {
+        ...copy,
+
+        id: String(copy.id || generateId("copy")),
+        bookId: String(copy.bookId || "").trim(),
+        status: validStatus,
+        condition: String(copy.condition || "Good").trim(),
+        shelfLocation: String(copy.shelfLocation || "").trim(),
+        createdAt: String(
+            copy.createdAt || new Date().toISOString()
+        )
+    };
+}
+
+
 
 /* =========================================
    7. LOAD APPLICATION DATA
@@ -266,6 +303,12 @@ let books = loadFromStorage(
     BOOK_STORAGE_KEY,
     defaultBooks
 ).map(normalizeBook);
+
+let bookCopies = loadFromStorage(
+    BOOK_COPIES_STORAGE_KEY,
+    []
+).map(normalizeBookCopy);
+
 
 
 let members = loadFromStorage(
@@ -362,6 +405,94 @@ function repairMemberNumbers() {
 repairBookIds();
 repairMemberIds();
 repairMemberNumbers();
+
+/* =========================================
+   8A. MIGRATE EXISTING BOOKS TO PHYSICAL COPIES
+========================================= */
+
+function migrateExistingBooksToCopies() {
+
+    // Step 1: Check whether migration has already completed.
+    const migrationStatus = localStorage.getItem(
+        BOOK_COPIES_MIGRATION_KEY
+    );
+
+    if (migrationStatus === "completed") {
+        console.log("Physical-copy migration already completed.");
+        return;
+    }
+
+
+    // Step 2: Check whether physical-copy storage already exists.
+    const existingCopyStorage = localStorage.getItem(
+        BOOK_COPIES_STORAGE_KEY
+    );
+
+    if (existingCopyStorage !== null) {
+        console.log(
+            "Physical-copy storage already exists. Migration skipped."
+        );
+        return;
+    }
+
+
+    // Step 3: Create one initial physical copy for each catalogue book.
+    const initialCopies = books.map(book => {
+
+        return normalizeBookCopy({
+            id: generateId("copy"),
+            bookId: book.id,
+            status: book.status,
+            condition: "Good",
+            shelfLocation: "",
+            createdAt: new Date().toISOString()
+        });
+
+    });
+
+
+    // Step 4: Save the physical copies.
+    const saved = saveToStorage(
+        BOOK_COPIES_STORAGE_KEY,
+        initialCopies
+    );
+
+    if (!saved) {
+        console.error(
+            "Physical-copy migration failed. Copies could not be saved."
+        );
+        return;
+    }
+
+
+    // Step 5: Update the in-memory collection.
+    bookCopies = initialCopies;
+
+
+    // Step 6: Record migration completion.
+    try {
+        localStorage.setItem(
+            BOOK_COPIES_MIGRATION_KEY,
+            "completed"
+        );
+
+        console.log(
+            "Physical-copy migration completed successfully."
+        );
+
+        console.log(
+            "Physical copies created:",
+            bookCopies.length
+        );
+
+    } catch (error) {
+        console.error(
+            "Copies were saved, but the migration marker could not be saved:",
+            error
+        );
+    }
+}
+migrateExistingBooksToCopies();
 
 
 /* =========================================
