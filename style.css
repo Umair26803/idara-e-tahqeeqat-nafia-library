@@ -692,6 +692,60 @@ select:focus-visible {
     border-top: 1px solid var(--border);
 }
 
+/* PHYSICAL INVENTORY DISPLAY */
+
+.book-inventory {
+    margin-top: 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+}
+
+.book-inventory h4 {
+    margin-bottom: 10px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.inventory-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    padding: 8px 5px;
+    text-align: center;
+    background: var(--background);
+    border-radius: 8px;
+}
+
+.inventory-item span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.inventory-item strong {
+    font-size: 17px;
+}
+
+.inventory-available {
+    color: var(--success);
+}
+
+.inventory-borrowed {
+    color: var(--info);
+}
+
+.inventory-overdue {
+    color: var(--danger);
+}
+
+
 .book-actions {
     display: flex;
     flex-wrap: wrap;

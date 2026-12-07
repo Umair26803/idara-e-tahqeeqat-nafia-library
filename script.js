@@ -75,9 +75,13 @@ const BOOK_COPIES_STORAGE_KEY = "libraryBookCopies";
 
 const BOOK_COPIES_MIGRATION_KEY =
     "libraryBookCopiesMigrationV1";
+
+
 /* =========================================
    4. DOM ELEMENTS
 ========================================= */
+
+// Book form elements
 
 const bookForm = document.getElementById("bookForm");
 
@@ -86,44 +90,80 @@ const bookAuthorInput = document.getElementById("bookAuthor");
 const bookISBNInput = document.getElementById("bookISBN");
 const bookCategoryInput = document.getElementById("bookCategory");
 
-const editingBookIdInput = document.getElementById("editingBookId");
+const editingBookIdInput =
+    document.getElementById("editingBookId");
 
-const bookSubmitButton = document.getElementById("bookSubmitButton");
-const cancelEditButton = document.getElementById("cancelEditButton");
-const bookMessage = document.getElementById("bookMessage");
+const bookSubmitButton =
+    document.getElementById("bookSubmitButton");
 
-const bookList = document.getElementById("bookList");
-const recentBooksList = document.getElementById("recentBooksList");
+const cancelEditButton =
+    document.getElementById("cancelEditButton");
 
-const bookSearch = document.getElementById("bookSearch");
-const searchButton = document.getElementById("searchButton");
-const categoryFilterSelect = document.getElementById("categoryFilterSelect");
+const bookMessage =
+    document.getElementById("bookMessage");
 
-const totalBooksElement = document.getElementById("totalBooks");
-const availableBooksElement = document.getElementById("availableBooks");
-const borrowedBooksElement = document.getElementById("borrowedBooks");
-const overdueBooksElement = document.getElementById("overdueBooks");
+const bookList =
+    document.getElementById("bookList");
 
-const secondAddBookButton = document.getElementById("secondAddBookButton");
+const recentBooksList =
+    document.getElementById("recentBooksList");
 
-/* Member elements */
+const bookSearch =
+    document.getElementById("bookSearch");
 
-/* Member elements */
+const searchButton =
+    document.getElementById("searchButton");
 
-const memberForm = document.getElementById("memberForm");
-const memberNameInput = document.getElementById("memberName");
-const memberEmailInput = document.getElementById("memberEmail");
-const memberPhoneInput = document.getElementById("memberPhone");
+const categoryFilterSelect =
+    document.getElementById("categoryFilterSelect");
 
-const editingMemberIdInput = document.getElementById("editingMemberId");
+const totalBooksElement =
+    document.getElementById("totalBooks");
 
-const memberSubmitButton = document.getElementById("memberSubmitButton");
-const cancelMemberEditButton = document.getElementById("cancelMemberEditButton");
+const availableBooksElement =
+    document.getElementById("availableBooks");
 
-const memberMessage = document.getElementById("memberMessage");
-const memberList = document.getElementById("memberList");
+const borrowedBooksElement =
+    document.getElementById("borrowedBooks");
 
-const currentYearElement = document.getElementById("currentYear");
+const overdueBooksElement =
+    document.getElementById("overdueBooks");
+
+const secondAddBookButton =
+    document.getElementById("secondAddBookButton");
+
+
+// Member form elements
+
+const memberForm =
+    document.getElementById("memberForm");
+
+const memberNameInput =
+    document.getElementById("memberName");
+
+const memberEmailInput =
+    document.getElementById("memberEmail");
+
+const memberPhoneInput =
+    document.getElementById("memberPhone");
+
+const editingMemberIdInput =
+    document.getElementById("editingMemberId");
+
+const memberSubmitButton =
+    document.getElementById("memberSubmitButton");
+
+const cancelMemberEditButton =
+    document.getElementById("cancelMemberEditButton");
+
+const memberMessage =
+    document.getElementById("memberMessage");
+
+const memberList =
+    document.getElementById("memberList");
+
+const currentYearElement =
+    document.getElementById("currentYear");
 
 
 /* =========================================
@@ -216,7 +256,11 @@ function normalizeBook(book = {}) {
         book = {};
     }
 
-    const allowedStatuses = ["Available", "Borrowed", "Overdue"];
+    const allowedStatuses = [
+        "Available",
+        "Borrowed",
+        "Overdue"
+    ];
 
     const storedStatus = String(
         book.status || "Available"
@@ -235,7 +279,6 @@ function normalizeBook(book = {}) {
         category: String(book.category || "Other").trim(),
         isbn: String(book.isbn || "").trim(),
         status: validStatus,
-
         createdAt: String(book.createdAt || "")
     };
 }
@@ -259,26 +302,26 @@ function normalizeMember(member = {}) {
     };
 }
 
+
 function normalizeBookCopy(copy = {}) {
-    // Step 1: Check that the incoming data is an object.
     if (!copy || typeof copy !== "object" || Array.isArray(copy)) {
         copy = {};
     }
 
-    // Step 2: Define the statuses allowed for physical copies.
-    const allowedStatuses = ["Available", "Borrowed", "Overdue"];
+    const allowedStatuses = [
+        "Available",
+        "Borrowed",
+        "Overdue"
+    ];
 
-    // Step 3: Read and standardize the stored status.
     const storedStatus = String(
         copy.status || "Available"
     ).trim().toLowerCase();
 
-    // Step 4: Use a valid status, or default to Available.
     const validStatus = allowedStatuses.find(
         status => status.toLowerCase() === storedStatus
     ) || "Available";
 
-    // Step 5: Return a properly structured physical-copy record.
     return {
         ...copy,
 
@@ -294,7 +337,6 @@ function normalizeBookCopy(copy = {}) {
 }
 
 
-
 /* =========================================
    7. LOAD APPLICATION DATA
 ========================================= */
@@ -308,8 +350,6 @@ let bookCopies = loadFromStorage(
     BOOK_COPIES_STORAGE_KEY,
     []
 ).map(normalizeBookCopy);
-
-
 
 let members = loadFromStorage(
     MEMBER_STORAGE_KEY,
@@ -402,17 +442,40 @@ function repairMemberNumbers() {
 }
 
 
+function repairBookCopyIds() {
+    const usedIds = new Set();
+    let changed = false;
+
+    bookCopies.forEach(copy => {
+        if (!copy.id || usedIds.has(copy.id)) {
+            copy.id = generateId("copy");
+            changed = true;
+        }
+
+        usedIds.add(copy.id);
+    });
+
+    if (changed && !saveToStorage(
+        BOOK_COPIES_STORAGE_KEY,
+        bookCopies
+    )) {
+        console.error("Unable to save repaired physical-copy IDs.");
+    }
+}
+
+
 repairBookIds();
 repairMemberIds();
 repairMemberNumbers();
+repairBookCopyIds();
+
 
 /* =========================================
-   8A. MIGRATE EXISTING BOOKS TO PHYSICAL COPIES
+   9. MIGRATE EXISTING BOOKS TO PHYSICAL COPIES
 ========================================= */
 
 function migrateExistingBooksToCopies() {
 
-    // Step 1: Check whether migration has already completed.
     const migrationStatus = localStorage.getItem(
         BOOK_COPIES_MIGRATION_KEY
     );
@@ -422,8 +485,6 @@ function migrateExistingBooksToCopies() {
         return;
     }
 
-
-    // Step 2: Check whether physical-copy storage already exists.
     const existingCopyStorage = localStorage.getItem(
         BOOK_COPIES_STORAGE_KEY
     );
@@ -435,8 +496,6 @@ function migrateExistingBooksToCopies() {
         return;
     }
 
-
-    // Step 3: Create one initial physical copy for each catalogue book.
     const initialCopies = books.map(book => {
 
         return normalizeBookCopy({
@@ -450,8 +509,6 @@ function migrateExistingBooksToCopies() {
 
     });
 
-
-    // Step 4: Save the physical copies.
     const saved = saveToStorage(
         BOOK_COPIES_STORAGE_KEY,
         initialCopies
@@ -464,12 +521,8 @@ function migrateExistingBooksToCopies() {
         return;
     }
 
-
-    // Step 5: Update the in-memory collection.
     bookCopies = initialCopies;
 
-
-    // Step 6: Record migration completion.
     try {
         localStorage.setItem(
             BOOK_COPIES_MIGRATION_KEY,
@@ -492,11 +545,41 @@ function migrateExistingBooksToCopies() {
         );
     }
 }
+
+
 migrateExistingBooksToCopies();
 
 
 /* =========================================
-   9. MEMBER ID GENERATOR
+   10. BOOK INVENTORY CALCULATION
+========================================= */
+
+function getBookInventory(bookId) {
+
+    const copiesForBook = bookCopies.filter(copy => {
+        return copy.bookId === bookId;
+    });
+
+    return {
+        total: copiesForBook.length,
+
+        available: copiesForBook.filter(copy =>
+            copy.status === "Available"
+        ).length,
+
+        borrowed: copiesForBook.filter(copy =>
+            copy.status === "Borrowed"
+        ).length,
+
+        overdue: copiesForBook.filter(copy =>
+            copy.status === "Overdue"
+        ).length
+    };
+}
+
+
+/* =========================================
+   11. MEMBER ID GENERATOR
 ========================================= */
 
 function generateMemberNumber() {
@@ -518,7 +601,7 @@ function generateMemberNumber() {
 
 
 /* =========================================
-   10. ISBN VALIDATION
+   12. ISBN VALIDATION
 ========================================= */
 
 function normalizeISBN(isbn) {
@@ -531,7 +614,7 @@ function normalizeISBN(isbn) {
 function isValidISBN(isbn) {
     const cleanISBN = normalizeISBN(isbn);
 
-    /* ISBN-10 validation */
+    // ISBN-10 validation
 
     if (/^\d{9}[\dX]$/.test(cleanISBN)) {
         let sum = 0;
@@ -549,7 +632,7 @@ function isValidISBN(isbn) {
         return sum % 11 === 0;
     }
 
-    /* ISBN-13 validation */
+    // ISBN-13 validation
 
     if (/^\d{13}$/.test(cleanISBN)) {
         let sum = 0;
@@ -583,7 +666,7 @@ function isDuplicateISBN(isbn, excludedBookId = null) {
 
 
 /* =========================================
-   11. SAVE BOOK DATA
+   13. SAVE BOOK DATA
 ========================================= */
 
 function saveBooks(updatedBooks) {
@@ -602,7 +685,47 @@ function saveBooks(updatedBooks) {
 
 
 /* =========================================
-   12. CREATE BOOK CARD
+   14. SAVE PHYSICAL COPY DATA
+========================================= */
+
+function saveBookCopies(updatedCopies) {
+    const saved = saveToStorage(
+        BOOK_COPIES_STORAGE_KEY,
+        updatedCopies
+    );
+
+    if (saved) {
+        bookCopies = updatedCopies;
+        return true;
+    }
+
+    return false;
+}
+
+
+/* =========================================
+   15. CREATE INVENTORY METRIC
+========================================= */
+
+function createInventoryMetric(label, value, className) {
+    const item = document.createElement("div");
+    item.className = "inventory-item";
+
+    const metricLabel = document.createElement("span");
+    metricLabel.textContent = label;
+
+    const metricValue = document.createElement("strong");
+    metricValue.className = className;
+    metricValue.textContent = String(value);
+
+    item.append(metricLabel, metricValue);
+
+    return item;
+}
+
+
+/* =========================================
+   16. CREATE BOOK CARD
 ========================================= */
 
 function createBookCard(book) {
@@ -641,23 +764,51 @@ function createBookCard(book) {
 
     details.append(category, isbn);
 
+
+    // Calculate physical inventory.
+
+    const inventory = getBookInventory(book.id);
+
+    // Create inventory section.
+
+    const inventorySection = document.createElement("div");
+    inventorySection.className = "book-inventory";
+
+    const inventoryHeading = document.createElement("h4");
+    inventoryHeading.textContent = "Physical Inventory";
+
+    const inventoryGrid = document.createElement("div");
+    inventoryGrid.className = "inventory-grid";
+
+    inventoryGrid.append(
+        createInventoryMetric("Total", inventory.total, ""),
+        createInventoryMetric(
+            "Available",
+            inventory.available,
+            "inventory-available"
+        ),
+        createInventoryMetric(
+            "Borrowed",
+            inventory.borrowed,
+            "inventory-borrowed"
+        ),
+        createInventoryMetric(
+            "Overdue",
+            inventory.overdue,
+            "inventory-overdue"
+        )
+    );
+
+    inventorySection.append(
+        inventoryHeading,
+        inventoryGrid
+    );
+
+
+    // Create action footer.
+
     const footer = document.createElement("div");
     footer.className = "book-card-footer";
-
-    const status = document.createElement("span");
-    status.className = "status-badge";
-
-    const normalizedStatus = book.status.toLowerCase();
-
-    if (normalizedStatus === "available") {
-        status.classList.add("status-available");
-    } else if (normalizedStatus === "borrowed") {
-        status.classList.add("status-borrowed");
-    } else if (normalizedStatus === "overdue") {
-        status.classList.add("status-overdue");
-    }
-
-    status.textContent = book.status;
 
     const actions = document.createElement("div");
     actions.className = "book-actions";
@@ -668,7 +819,11 @@ function createBookCard(book) {
     editButton.dataset.action = "edit";
     editButton.dataset.id = book.id;
     editButton.textContent = "Edit";
-    editButton.setAttribute("aria-label", `Edit ${book.title}`);
+
+    editButton.setAttribute(
+        "aria-label",
+        `Edit ${book.title}`
+    );
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
@@ -676,19 +831,32 @@ function createBookCard(book) {
     deleteButton.dataset.action = "delete";
     deleteButton.dataset.id = book.id;
     deleteButton.textContent = "Delete";
-    deleteButton.setAttribute("aria-label", `Delete ${book.title}`);
+
+    deleteButton.setAttribute(
+        "aria-label",
+        `Delete ${book.title}`
+    );
 
     actions.append(editButton, deleteButton);
-    footer.append(status, actions);
+    footer.appendChild(actions);
 
-    card.append(title, author, details, footer);
+
+    // Assemble the complete card.
+
+    card.append(
+        title,
+        author,
+        details,
+        inventorySection,
+        footer
+    );
 
     return card;
 }
 
 
 /* =========================================
-   13. DISPLAY BOOKS
+   17. DISPLAY BOOKS
 ========================================= */
 
 function displayBooks(bookArray) {
@@ -716,7 +884,7 @@ function displayBooks(bookArray) {
 
 
 /* =========================================
-   14. RECENTLY ADDED BOOKS
+   18. RECENTLY ADDED BOOKS
 ========================================= */
 
 function displayRecentBooks() {
@@ -756,13 +924,14 @@ function displayRecentBooks() {
         category.textContent = book.category;
 
         card.append(title, author, category);
+
         recentBooksList.appendChild(card);
     });
 }
 
 
 /* =========================================
-   15. CATEGORY FILTER
+   19. CATEGORY FILTER
 ========================================= */
 
 function updateCategoryFilter() {
@@ -802,7 +971,7 @@ function updateCategoryFilter() {
 
 
 /* =========================================
-   16. SEARCH AND FILTER LOGIC
+   20. SEARCH AND FILTER LOGIC
 ========================================= */
 
 function refreshBookInterface() {
@@ -834,33 +1003,38 @@ function refreshBookInterface() {
 
 
 /* =========================================
-   17. DASHBOARD STATISTICS
+   21. DASHBOARD STATISTICS
 ========================================= */
 
 function updateDashboard() {
-    const total = books.length;
 
-    const available = books.filter(book =>
-        book.status.toLowerCase() === "available"
+    // Total Books means catalogue titles.
+
+    const totalTitles = books.length;
+
+    // Availability figures come from physical copies.
+
+    const totalAvailable = bookCopies.filter(copy =>
+        copy.status === "Available"
     ).length;
 
-    const borrowed = books.filter(book =>
-        book.status.toLowerCase() === "borrowed"
+    const totalBorrowed = bookCopies.filter(copy =>
+        copy.status === "Borrowed"
     ).length;
 
-    const overdue = books.filter(book =>
-        book.status.toLowerCase() === "overdue"
+    const totalOverdue = bookCopies.filter(copy =>
+        copy.status === "Overdue"
     ).length;
 
-    totalBooksElement.textContent = total;
-    availableBooksElement.textContent = available;
-    borrowedBooksElement.textContent = borrowed;
-    overdueBooksElement.textContent = overdue;
+    totalBooksElement.textContent = totalTitles;
+    availableBooksElement.textContent = totalAvailable;
+    borrowedBooksElement.textContent = totalBorrowed;
+    overdueBooksElement.textContent = totalOverdue;
 }
 
 
 /* =========================================
-   18. RESET BOOK FORM
+   22. RESET BOOK FORM
 ========================================= */
 
 function resetBookForm() {
@@ -876,7 +1050,7 @@ function resetBookForm() {
 
 
 /* =========================================
-   19. EDIT BOOK
+   23. EDIT BOOK
 ========================================= */
 
 function editBook(bookId) {
@@ -913,13 +1087,29 @@ function editBook(bookId) {
 
 
 /* =========================================
-   20. DELETE BOOK
+   24. DELETE BOOK
 ========================================= */
 
 function deleteBook(bookId) {
     const book = books.find(item => item.id === bookId);
 
     if (!book) return;
+
+    // Protect physical-copy records from becoming orphaned.
+
+    const linkedCopies = bookCopies.filter(
+        copy => copy.bookId === bookId
+    );
+
+    if (linkedCopies.length > 0) {
+        showMessage(
+            bookMessage,
+            `Cannot delete "${book.title}" because it has ${linkedCopies.length} physical copy record(s). Physical-copy management must be completed first.`,
+            "error"
+        );
+
+        return;
+    }
 
     const confirmation = window.confirm(
         `Are you sure you want to delete "${book.title}"?`
@@ -943,7 +1133,7 @@ function deleteBook(bookId) {
 
 
 /* =========================================
-   21. BOOK FORM SUBMISSION
+   25. BOOK FORM SUBMISSION
 ========================================= */
 
 bookForm.addEventListener("submit", function (event) {
@@ -989,11 +1179,6 @@ bookForm.addEventListener("submit", function (event) {
         return;
     }
 
-    /*
-       An unchanged legacy ISBN is allowed during editing.
-       A new or changed ISBN must pass checksum validation.
-    */
-
     const unchangedLegacyISBN =
         existingBook &&
         normalizeISBN(existingBook.isbn) === normalizeISBN(isbn);
@@ -1019,7 +1204,7 @@ bookForm.addEventListener("submit", function (event) {
     }
 
 
-    /* UPDATE EXISTING BOOK */
+    // UPDATE EXISTING BOOK
 
     if (editingId) {
         const updatedBooks = books.map(book => {
@@ -1057,7 +1242,7 @@ bookForm.addEventListener("submit", function (event) {
     }
 
 
-    /* ADD NEW BOOK */
+    // ADD NEW CATALOGUE TITLE
 
     const newBook = {
         id: generateId("book"),
@@ -1077,7 +1262,7 @@ bookForm.addEventListener("submit", function (event) {
 
         showMessage(
             bookMessage,
-            "New book added successfully.",
+            "New book title added successfully. Add its physical copies when copy management is available.",
             "success"
         );
     } else {
@@ -1091,7 +1276,7 @@ bookForm.addEventListener("submit", function (event) {
 
 
 /* =========================================
-   22. BOOK CARD ACTIONS
+   26. BOOK CARD ACTIONS
 ========================================= */
 
 bookList.addEventListener("click", function (event) {
@@ -1113,7 +1298,7 @@ bookList.addEventListener("click", function (event) {
 
 
 /* =========================================
-   23. SEARCH EVENTS
+   27. SEARCH EVENTS
 ========================================= */
 
 bookSearch.addEventListener("input", function () {
@@ -1133,7 +1318,7 @@ bookSearch.addEventListener("keydown", function (event) {
 
 
 /* =========================================
-   24. CATEGORY FILTER EVENT
+   28. CATEGORY FILTER EVENT
 ========================================= */
 
 categoryFilterSelect.addEventListener("change", function () {
@@ -1142,7 +1327,7 @@ categoryFilterSelect.addEventListener("change", function () {
 
 
 /* =========================================
-   25. CANCEL BOOK EDITING
+   29. CANCEL BOOK EDITING
 ========================================= */
 
 cancelEditButton.addEventListener("click", function () {
@@ -1151,7 +1336,7 @@ cancelEditButton.addEventListener("click", function () {
 
 
 /* =========================================
-   26. SECOND ADD BOOK BUTTON
+   30. SECOND ADD BOOK BUTTON
 ========================================= */
 
 secondAddBookButton.addEventListener("click", function () {
@@ -1166,7 +1351,7 @@ secondAddBookButton.addEventListener("click", function () {
 
 
 /* =========================================
-   27. SAVE MEMBER DATA
+   31. SAVE MEMBER DATA
 ========================================= */
 
 function saveMembers(updatedMembers) {
@@ -1185,7 +1370,7 @@ function saveMembers(updatedMembers) {
 
 
 /* =========================================
-   28. MEMBER VALIDATION
+   32. MEMBER VALIDATION
 ========================================= */
 
 function isValidEmail(email) {
@@ -1213,9 +1398,8 @@ function isDuplicateEmail(email, excludeMemberId = "") {
 }
 
 
-
 /* =========================================
-   29. RESET MEMBER FORM
+   33. RESET MEMBER FORM
 ========================================= */
 
 function resetMemberForm() {
@@ -1231,7 +1415,7 @@ function resetMemberForm() {
 
 
 /* =========================================
-   30. EDIT MEMBER
+   34. EDIT MEMBER
 ========================================= */
 
 function editMember(memberId) {
@@ -1267,7 +1451,7 @@ function editMember(memberId) {
 
 
 /* =========================================
-   31. MEMBER DIRECTORY DISPLAY
+   35. MEMBER DIRECTORY DISPLAY
 ========================================= */
 
 function displayMembers() {
@@ -1319,28 +1503,29 @@ function displayMembers() {
         editButton.textContent = "Edit";
         editButton.dataset.action = "edit";
         editButton.dataset.id = member.id;
+
         editButton.setAttribute(
             "aria-label",
             `Edit ${member.name}`
         );
-        
-        
+
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
         deleteButton.className = "member-delete-button";
         deleteButton.textContent = "Delete";
         deleteButton.dataset.action = "delete";
         deleteButton.dataset.id = member.id;
+
         deleteButton.setAttribute(
             "aria-label",
             `Delete ${member.name}`
         );
-        
-        
+
         actions.append(
             editButton,
             deleteButton
         );
+
         card.append(
             name,
             memberNumber,
@@ -1357,8 +1542,9 @@ function displayMembers() {
     memberList.appendChild(fragment);
 }
 
+
 /* =========================================
-   DELETE MEMBER
+   36. DELETE MEMBER
 ========================================= */
 
 function deleteMember(memberId) {
@@ -1390,7 +1576,6 @@ function deleteMember(memberId) {
 
     if (saveMembers(updatedMembers)) {
 
-        // Reset the form if this member was being edited.
         if (editingMemberIdInput.value === memberId) {
             resetMemberForm();
         }
@@ -1419,7 +1604,7 @@ function deleteMember(memberId) {
 
 
 /* =========================================
-   32. MEMBER EDIT BUTTON HANDLING
+   37. MEMBER BUTTON HANDLING
 ========================================= */
 
 memberList.addEventListener("click", function (event) {
@@ -1443,7 +1628,7 @@ memberList.addEventListener("click", function (event) {
 
 
 /* =========================================
-   33. MEMBER REGISTRATION AND UPDATING
+   38. MEMBER REGISTRATION AND UPDATING
 ========================================= */
 
 memberForm.addEventListener("submit", function (event) {
@@ -1581,7 +1766,7 @@ memberForm.addEventListener("submit", function (event) {
 
 
 /* =========================================
-   34. CANCEL MEMBER EDIT
+   39. CANCEL MEMBER EDIT
 ========================================= */
 
 cancelMemberEditButton.addEventListener("click", function () {
@@ -1590,17 +1775,19 @@ cancelMemberEditButton.addEventListener("click", function () {
 
 
 /* =========================================
-   35. NAVIGATION ACTIVE STATE
+   40. NAVIGATION ACTIVE STATE
 ========================================= */
 
-const navigationLinks = document.querySelectorAll(".nav-link");
+const navigationLinks =
+    document.querySelectorAll(".nav-link");
 
 
 function updateActiveNavigation() {
     const currentHash = window.location.hash || "#dashboard";
 
     navigationLinks.forEach(link => {
-        const isActive = link.getAttribute("href") === currentHash;
+        const isActive =
+            link.getAttribute("href") === currentHash;
 
         link.classList.toggle("active", isActive);
 
@@ -1620,20 +1807,24 @@ navigationLinks.forEach(link => {
 });
 
 
-window.addEventListener("hashchange", updateActiveNavigation);
+window.addEventListener(
+    "hashchange",
+    updateActiveNavigation
+);
 
 
 /* =========================================
-   32. CURRENT YEAR
+   41. CURRENT YEAR
 ========================================= */
 
 if (currentYearElement) {
-    currentYearElement.textContent = new Date().getFullYear();
+    currentYearElement.textContent =
+        new Date().getFullYear();
 }
 
 
 /* =========================================
-   33. INITIAL APPLICATION RENDER
+   42. INITIAL APPLICATION RENDER
 ========================================= */
 
 function initializeApplication() {
@@ -1643,8 +1834,12 @@ function initializeApplication() {
 
     updateActiveNavigation();
 
-    console.log("AH Nafi Academy Library System initialized.");
-    console.log("Books loaded:", books.length);
+    console.log(
+        "AH Nafi Academy Library System initialized."
+    );
+
+    console.log("Book titles loaded:", books.length);
+    console.log("Physical copies loaded:", bookCopies.length);
     console.log("Members loaded:", members.length);
 }
 
