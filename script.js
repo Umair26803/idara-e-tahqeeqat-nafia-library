@@ -1006,27 +1006,29 @@ function refreshBookInterface() {
    21. DASHBOARD STATISTICS
 ========================================= */
 
+
 function updateDashboard() {
 
-    // Total Books means catalogue titles.
+    // Step 1: Count all physical copies.
+    const totalCopies = bookCopies.length;
 
-    const totalTitles = books.length;
+    // Step 2: Count available physical copies.
+    const totalAvailable = bookCopies.filter(copy => {
+        return copy.status === "Available";
+    }).length;
 
-    // Availability figures come from physical copies.
+    // Step 3: Count borrowed physical copies.
+    const totalBorrowed = bookCopies.filter(copy => {
+        return copy.status === "Borrowed";
+    }).length;
 
-    const totalAvailable = bookCopies.filter(copy =>
-        copy.status === "Available"
-    ).length;
+    // Step 4: Count overdue physical copies.
+    const totalOverdue = bookCopies.filter(copy => {
+        return copy.status === "Overdue";
+    }).length;
 
-    const totalBorrowed = bookCopies.filter(copy =>
-        copy.status === "Borrowed"
-    ).length;
-
-    const totalOverdue = bookCopies.filter(copy =>
-        copy.status === "Overdue"
-    ).length;
-
-    totalBooksElement.textContent = totalTitles;
+    // Step 5: Update dashboard statistics.
+    totalBooksElement.textContent = totalCopies;
     availableBooksElement.textContent = totalAvailable;
     borrowedBooksElement.textContent = totalBorrowed;
     overdueBooksElement.textContent = totalOverdue;
