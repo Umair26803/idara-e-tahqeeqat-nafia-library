@@ -212,15 +212,43 @@ function clearMessage(element) {
     element.className = "form-message";
 }
 
+// Keys whose stored data could not be read. Saving is blocked for these
+// so that damaged data is never overwritten by default sample data.
+const storageProblemKeys = new Set();
+
+
+function keepCorruptCopy(key, rawText) {
+    const copyKey = `${key}CorruptBackup`;
+
+    try {
+        // Never overwrite an earlier rescue copy.
+        if (localStorage.getItem(copyKey) === null) {
+            localStorage.setItem(copyKey, rawText);
+        }
+    } catch (error) {
+        console.error(`Could not keep a copy of unreadable ${key}:`, error);
+    }
+}
+
 
 function loadFromStorage(key, fallbackData) {
+    let savedData = null;
+
     try {
-        const savedData = localStorage.getItem(key);
+        savedData = localStorage.getItem(key);
+    } catch (error) {
+        console.error(`Error accessing ${key}:`, error);
+        storageProblemKeys.add(key);
 
-        if (savedData === null) {
-            return fallbackData.map(item => ({ ...item }));
-        }
+        return fallbackData.map(item => ({ ...item }));
+    }
 
+    // Nothing saved yet: this is normal on first use.
+    if (savedData === null) {
+        return fallbackData.map(item => ({ ...item }));
+    }
+
+    try {
         const parsedData = JSON.parse(savedData);
 
         if (!Array.isArray(parsedData)) {
@@ -232,12 +260,23 @@ function loadFromStorage(key, fallbackData) {
     } catch (error) {
         console.error(`Error loading ${key}:`, error);
 
+        storageProblemKeys.add(key);
+        keepCorruptCopy(key, savedData);
+
         return fallbackData.map(item => ({ ...item }));
     }
 }
 
 
 function saveToStorage(key, data) {
+    if (storageProblemKeys.has(key)) {
+        console.error(
+            `Saving "${key}" was blocked because its stored data was unreadable.`
+        );
+
+        return false;
+    }
+
     try {
         localStorage.setItem(key, JSON.stringify(data));
         return true;
@@ -247,7 +286,6 @@ function saveToStorage(key, data) {
         return false;
     }
 }
-
 
 function getLocalDate() {
     const today = new Date();
@@ -493,11 +531,23 @@ function migrateExistingBooksToCopies() {
         BOOK_COPIES_MIGRATION_KEY
     );
 
-    if (migrationStatus === "completed") {
+       // Accept both the plain marker and one saved with quotes.
+       if (
+        migrationStatus === "completed" ||
+        migrationStatus === "\"completed\""
+    ) {
         console.log("Physical-copy migration already completed.");
         return;
     }
 
+    // Never migrate from default sample data or damaged storage.
+    if (
+        storageProblemKeys.has(BOOK_STORAGE_KEY) ||
+        storageProblemKeys.has(BOOK_COPIES_STORAGE_KEY)
+    ) {
+        console.error("Migration skipped because stored data is unreadable.");
+        return;
+    }
     const existingCopyStorage = localStorage.getItem(
         BOOK_COPIES_STORAGE_KEY
     );
@@ -535,12 +585,13 @@ function migrateExistingBooksToCopies() {
 
     bookCopies = initialCopies;
 
-    if (!saveToStorage(
-        BOOK_COPIES_MIGRATION_KEY,
-        "completed"
-    )) {
+    try {
+        // Written as plain text so the check above matches it exactly.
+        localStorage.setItem(BOOK_COPIES_MIGRATION_KEY, "completed");
+    } catch (error) {
         console.error(
-            "Copies were saved, but migration status could not be saved."
+            "Copies were saved, but migration status could not be saved.",
+            error
         );
 
         return;
@@ -2187,12 +2238,32 @@ if (currentYearElement) {
         new Date().getFullYear();
 }
 
+/* =========================================
+   STORAGE WARNING BANNER
+========================================= */
 
+function showStorageWarning() {
+    if (storageProblemKeys.size === 0) return;
+
+    const banner = document.createElement("div");
+    banner.className = "storage-warning";
+    banner.setAttribute("role", "alert");
+
+    banner.textContent =
+        `Warning: stored data for ${[...storageProblemKeys].join(", ")} ` +
+        "could not be read. Saving is disabled for it to protect your data. " +
+        "A copy of the unreadable data was kept. " +
+        "Restore from your backup before continuing.";
+
+    document.body.prepend(banner);
+}
 /* =========================================
    42. INITIAL APPLICATION RENDER
 ========================================= */
 
 function initializeApplication() {
+    showStorageWarning();
+
     refreshBookInterface();
 
     displayMembers();

@@ -1402,3 +1402,16 @@ select:focus-visible {
     outline: 3px solid var(--gold);
     outline-offset: 3px;
 }
+/* =========================================
+   28. STORAGE WARNING BANNER
+========================================= */
+
+.storage-warning {
+    padding: 14px 4%;
+    background: var(--danger-bg);
+    border-bottom: 2px solid var(--danger);
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+}
