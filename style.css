@@ -1,3 +1,4 @@
+
 /* =========================================
    1. DESIGN SYSTEM
 ========================================= */
@@ -692,7 +693,10 @@ select:focus-visible {
     border-top: 1px solid var(--border);
 }
 
-/* PHYSICAL INVENTORY DISPLAY */
+
+/* =========================================
+   14. PHYSICAL INVENTORY DISPLAY
+========================================= */
 
 .book-inventory {
     margin-top: 14px;
@@ -746,6 +750,56 @@ select:focus-visible {
 }
 
 
+/* =========================================
+   15. PHYSICAL COPY LOCATIONS
+========================================= */
+
+.copy-location-section {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.copy-location-section h4 {
+    margin-bottom: 10px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.copy-location-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+}
+
+.copy-location-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 10px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.copy-location-list li span {
+    min-width: 0;
+    flex: 1;
+    color: var(--text);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.copy-location-list .edit-button {
+    flex-shrink: 0;
+    padding: 6px 9px;
+    font-size: 10px;
+}
+
 .book-actions {
     display: flex;
     flex-wrap: wrap;
@@ -754,7 +808,7 @@ select:focus-visible {
 
 
 /* =========================================
-   14. STATUS BADGES
+   16. STATUS BADGES
 ========================================= */
 
 .status-badge {
@@ -783,7 +837,7 @@ select:focus-visible {
 
 
 /* =========================================
-   15. RECENT BOOKS
+   17. RECENT BOOKS
 ========================================= */
 
 .recent-books-grid {
@@ -837,7 +891,7 @@ select:focus-visible {
 
 
 /* =========================================
-   16. REPORTS PLACEHOLDER
+   18. REPORTS PLACEHOLDER
 ========================================= */
 
 .placeholder-card {
@@ -868,7 +922,7 @@ select:focus-visible {
 
 
 /* =========================================
-   17. FOOTER
+   19. FOOTER
 ========================================= */
 
 .main-footer {
@@ -884,10 +938,19 @@ select:focus-visible {
     font-size: 10px;
     letter-spacing: 0.3px;
 }
+/* =========================================
+   19A. MEMBER GRID LAYOUT
+   (must stay above the responsive sections)
+========================================= */
 
+.member-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
 
 /* =========================================
-   18. TABLET
+   20. TABLET
 ========================================= */
 
 @media (max-width: 1000px) {
@@ -921,11 +984,15 @@ select:focus-visible {
     .recent-books-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .member-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 
 /* =========================================
-   19. MOBILE
+   21. MOBILE
 ========================================= */
 
 @media (max-width: 768px) {
@@ -987,7 +1054,7 @@ select:focus-visible {
 
 
 /* =========================================
-   20. SMALL MOBILE
+   22. SMALL MOBILE
 ========================================= */
 
 @media (max-width: 480px) {
@@ -1063,7 +1130,8 @@ select:focus-visible {
 
     .book-grid,
     .recent-books-grid,
-    .form-grid {
+    .form-grid,
+    .member-grid {
         grid-template-columns: 1fr;
     }
 
@@ -1088,11 +1156,15 @@ select:focus-visible {
         text-align: center;
         flex-direction: column;
     }
+
+    .copy-location-list li {
+        align-items: flex-start;
+    }
 }
 
 
 /* =========================================
-   21. VERY SMALL DEVICES
+   23. VERY SMALL DEVICES
 ========================================= */
 
 @media (max-width: 360px) {
@@ -1124,18 +1196,16 @@ select:focus-visible {
     .stats-grid {
         grid-template-columns: 1fr;
     }
+
+    .inventory-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 
 /* =========================================
-   22. MEMBER DIRECTORY
+   24. MEMBER DIRECTORY
 ========================================= */
-
-.member-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-}
 
 .member-card {
     min-width: 0;
@@ -1182,21 +1252,9 @@ select:focus-visible {
     font-weight: 800;
 }
 
-@media (max-width: 1000px) {
-    .member-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 480px) {
-    .member-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
 
 /* =========================================
-   23. ADDITIONAL ACCESSIBILITY AND POLISH
+   25. ADDITIONAL ACCESSIBILITY AND POLISH
 ========================================= */
 
 /* Consistent disabled-button behaviour */
@@ -1273,11 +1331,12 @@ select:focus-visible {
 
 
 /* =========================================
-   MEMBER ACTION BUTTONS
+   26. MEMBER ACTION BUTTONS
 ========================================= */
 
 .member-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin-top: 16px;
 }
@@ -1320,7 +1379,7 @@ select:focus-visible {
 
 
 /* =========================================
-   MEMBER DELETE BUTTON
+   27. MEMBER DELETE BUTTON
 ========================================= */
 
 .member-delete-button {

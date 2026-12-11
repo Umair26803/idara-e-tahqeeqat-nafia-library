@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -62,7 +63,7 @@
                 <article class="stat-card">
                     <div class="stat-icon">📚</div>
                     <div>
-                        <p class="stat-label">Total Books</p>
+                        <p class="stat-label">Total Copies</p>
                         <h3 id="totalBooks">0</h3>
                     </div>
                 </article>
@@ -70,7 +71,7 @@
                 <article class="stat-card">
                     <div class="stat-icon">📗</div>
                     <div>
-                        <p class="stat-label">Available Books</p>
+                        <p class="stat-label">Available Copies</p>
                         <h3 id="availableBooks">0</h3>
                     </div>
                 </article>
@@ -78,7 +79,7 @@
                 <article class="stat-card">
                     <div class="stat-icon">📖</div>
                     <div>
-                        <p class="stat-label">Borrowed Books</p>
+                        <p class="stat-label">Borrowed Copies</p>
                         <h3 id="borrowedBooks">0</h3>
                     </div>
                 </article>
@@ -86,7 +87,7 @@
                 <article class="stat-card">
                     <div class="stat-icon">⏰</div>
                     <div>
-                        <p class="stat-label">Overdue Books</p>
+                        <p class="stat-label">Overdue Copies</p>
                         <h3 id="overdueBooks">0</h3>
                     </div>
                 </article>
@@ -174,6 +175,86 @@
                     </button>
                 </div>
 
+                <!-- PHYSICAL COPY MANAGEMENT -->
+
+                <div class="form-card copy-management-card">
+
+                    <div class="section-heading">
+                        <div>
+                            <span class="section-eyebrow">PHYSICAL INVENTORY</span>
+                            <h2>Add Physical Copies</h2>
+                            <p>Add actual physical copies to an existing catalogue title.</p>
+                        </div>
+                    </div>
+
+                    <form id="copyForm" novalidate>
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="copyBookSelect">Select Book Title</label>
+
+                                <select id="copyBookSelect" required>
+                                    <option value="">Choose a book</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="copyQuantity">Number of Copies</label>
+
+                                <input
+                                    type="number"
+                                    id="copyQuantity"
+                                    min="1"
+                                    max="100"
+                                    value="1"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="copyCondition">Physical Condition</label>
+
+                                <select id="copyCondition" required>
+                                    <option value="Good">Good</option>
+                                    <option value="Excellent">Excellent</option>
+                                    <option value="Fair">Fair</option>
+                                    <option value="Damaged">Damaged</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="copyShelfLocation">Shelf Location</label>
+
+                                <input
+                                    type="text"
+                                    id="copyShelfLocation"
+                                    placeholder="Example: A-01"
+                                    maxlength="50"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button type="submit" class="primary-button">
+                                Add Physical Copies
+                            </button>
+
+                            <button type="reset" class="secondary-button">
+                                Clear Form
+                            </button>
+
+                        </div>
+
+                        <p id="copyMessage" class="form-message" role="status" aria-live="polite"></p>
+
+                    </form>
+
+                </div>
+
                 <div class="toolbar">
                     <div class="search-wrapper">
                         <input
@@ -209,6 +290,7 @@
 
                 <form id="memberForm" class="form-card" novalidate>
                     <input type="hidden" id="editingMemberId">
+
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="memberName">Full Name</label>
@@ -230,7 +312,7 @@
                         <button type="submit" id="memberSubmitButton" class="primary-button">
                             Register Member
                         </button>
-                    
+
                         <button type="button" id="cancelMemberEditButton" class="secondary-button hidden">
                             Cancel Edit
                         </button>
@@ -239,8 +321,8 @@
                     <p id="memberMessage" class="form-message" aria-live="polite"></p>
                 </form>
             </section>
-            <section class="content-section" id="member-directory">
 
+            <section class="content-section" id="member-directory">
                 <div class="section-heading">
                     <div>
                         <span class="section-eyebrow">REGISTERED MEMBERS</span>
@@ -248,10 +330,10 @@
                         <p>View the students, researchers and members registered with the academy.</p>
                     </div>
                 </div>
-            
+
                 <div id="memberList" class="member-grid"></div>
-            
             </section>
+
             <section class="content-section" id="reports">
                 <div class="section-heading">
                     <div>

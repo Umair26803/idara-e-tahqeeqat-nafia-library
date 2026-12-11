@@ -1,4 +1,3 @@
-
 /* =========================================
    1. INITIAL BOOK DATA
 ========================================= */
@@ -128,6 +127,20 @@ const borrowedBooksElement =
 
 const overdueBooksElement =
     document.getElementById("overdueBooks");
+
+// Physical-copy form elements
+
+const copyForm = document.getElementById("copyForm");
+
+const copyBookSelect = document.getElementById("copyBookSelect");
+
+const copyQuantityInput = document.getElementById("copyQuantity");
+
+const copyConditionSelect = document.getElementById("copyCondition");
+
+const copyShelfLocationInput = document.getElementById("copyShelfLocation");
+
+const copyMessage = document.getElementById("copyMessage");
 
 const secondAddBookButton =
     document.getElementById("secondAddBookButton");
@@ -509,41 +522,33 @@ function migrateExistingBooksToCopies() {
 
     });
 
-    const saved = saveToStorage(
+    if (!saveToStorage(
         BOOK_COPIES_STORAGE_KEY,
         initialCopies
-    );
-
-    if (!saved) {
+    )) {
         console.error(
-            "Physical-copy migration failed. Copies could not be saved."
+            "Physical-copy migration failed. Storage could not be saved."
         );
+
         return;
     }
 
     bookCopies = initialCopies;
 
-    try {
-        localStorage.setItem(
-            BOOK_COPIES_MIGRATION_KEY,
-            "completed"
-        );
-
-        console.log(
-            "Physical-copy migration completed successfully."
-        );
-
-        console.log(
-            "Physical copies created:",
-            bookCopies.length
-        );
-
-    } catch (error) {
+    if (!saveToStorage(
+        BOOK_COPIES_MIGRATION_KEY,
+        "completed"
+    )) {
         console.error(
-            "Copies were saved, but the migration marker could not be saved:",
-            error
+            "Copies were saved, but migration status could not be saved."
         );
+
+        return;
     }
+
+    console.log(
+        `Physical-copy migration completed. ${bookCopies.length} copies created.`
+    );
 }
 
 
@@ -551,312 +556,564 @@ migrateExistingBooksToCopies();
 
 
 /* =========================================
-   10. BOOK INVENTORY CALCULATION
-========================================= */
-
-function getBookInventory(bookId) {
-
-    const copiesForBook = bookCopies.filter(copy => {
-        return copy.bookId === bookId;
-    });
-
-    return {
-        total: copiesForBook.length,
-
-        available: copiesForBook.filter(copy =>
-            copy.status === "Available"
-        ).length,
-
-        borrowed: copiesForBook.filter(copy =>
-            copy.status === "Borrowed"
-        ).length,
-
-        overdue: copiesForBook.filter(copy =>
-            copy.status === "Overdue"
-        ).length
-    };
-}
-
-
-/* =========================================
-   11. MEMBER ID GENERATOR
-========================================= */
-
-function generateMemberNumber() {
-    let highestNumber = 0;
-
-    members.forEach(member => {
-        const match = String(member.memberId).match(/^MBR-(\d+)$/);
-
-        if (match) {
-            highestNumber = Math.max(
-                highestNumber,
-                Number(match[1])
-            );
-        }
-    });
-
-    return `MBR-${String(highestNumber + 1).padStart(4, "0")}`;
-}
-
-
-/* =========================================
-   12. ISBN VALIDATION
+   10. ISBN VALIDATION
 ========================================= */
 
 function normalizeISBN(isbn) {
-    return String(isbn)
-        .replace(/[\s-]/g, "")
+    return String(isbn || "")
+        .replace(/[-\s]/g, "")
         .toUpperCase();
 }
 
 
 function isValidISBN(isbn) {
-    const cleanISBN = normalizeISBN(isbn);
+    const normalized = normalizeISBN(isbn);
 
-    // ISBN-10 validation
+    if (/^\d{9}[\dX]$/.test(normalized)) {
+        let total = 0;
 
-    if (/^\d{9}[\dX]$/.test(cleanISBN)) {
-        let sum = 0;
-
-        for (let i = 0; i < 10; i++) {
-            const character = cleanISBN[i];
-
-            const value = character === "X"
+        for (let index = 0; index < 10; index++) {
+            const digit = normalized[index] === "X"
                 ? 10
-                : Number(character);
+                : Number(normalized[index]);
 
-            sum += value * (10 - i);
+            total += digit * (10 - index);
         }
 
-        return sum % 11 === 0;
+        return total % 11 === 0;
     }
 
-    // ISBN-13 validation
+    if (/^\d{13}$/.test(normalized)) {
+        let total = 0;
 
-    if (/^\d{13}$/.test(cleanISBN)) {
-        let sum = 0;
+        for (let index = 0; index < 12; index++) {
+            const digit = Number(normalized[index]);
 
-        for (let i = 0; i < 12; i++) {
-            const weight = i % 2 === 0 ? 1 : 3;
-
-            sum += Number(cleanISBN[i]) * weight;
+            total += digit * (index % 2 === 0 ? 1 : 3);
         }
 
-        const checkDigit = (10 - (sum % 10)) % 10;
+        const checkDigit = (10 - (total % 10)) % 10;
 
-        return checkDigit === Number(cleanISBN[12]);
+        return checkDigit === Number(normalized[12]);
     }
 
     return false;
 }
 
 
-function isDuplicateISBN(isbn, excludedBookId = null) {
-    const cleanISBN = normalizeISBN(isbn);
+function isDuplicateISBN(isbn, editingId = "") {
+    const normalizedISBN = normalizeISBN(isbn);
 
     return books.some(book => {
-        if (book.id === excludedBookId) {
-            return false;
-        }
-
-        return normalizeISBN(book.isbn) === cleanISBN;
+        return (
+            normalizeISBN(book.isbn) === normalizedISBN &&
+            book.id !== editingId
+        );
     });
 }
 
 
 /* =========================================
-   13. SAVE BOOK DATA
+   11. SAVE BOOKS
 ========================================= */
 
 function saveBooks(updatedBooks) {
+    const normalizedBooks = updatedBooks.map(normalizeBook);
+
     const saved = saveToStorage(
         BOOK_STORAGE_KEY,
-        updatedBooks
+        normalizedBooks
     );
 
     if (saved) {
-        books = updatedBooks;
-        return true;
+        books = normalizedBooks;
     }
 
-    return false;
+    return saved;
 }
 
 
 /* =========================================
-   14. SAVE PHYSICAL COPY DATA
+   12. PHYSICAL COPY CREATION
+========================================= */
+
+function createPhysicalCopies(
+    bookId,
+    quantity,
+    condition,
+    shelfLocation
+) {
+    const selectedBook = books.find(
+        book => book.id === bookId
+    );
+
+    if (!selectedBook) {
+        return {
+            success: false,
+            message: "Please select a valid book title."
+        };
+    }
+
+    const numberOfCopies = Number(quantity);
+
+    if (
+        !Number.isInteger(numberOfCopies) ||
+        numberOfCopies < 1 ||
+        numberOfCopies > 100
+    ) {
+        return {
+            success: false,
+            message: "Quantity must be a whole number between 1 and 100."
+        };
+    }
+
+    const allowedConditions = [
+        "Excellent",
+        "Good",
+        "Fair",
+        "Damaged"
+    ];
+
+    if (!allowedConditions.includes(condition)) {
+        return {
+            success: false,
+            message: "Please select a valid book condition."
+        };
+    }
+
+    const cleanedShelfLocation = String(
+        shelfLocation || ""
+    ).trim();
+
+    if (!cleanedShelfLocation) {
+        return {
+            success: false,
+            message: "Please enter a shelf location."
+        };
+    }
+
+    if (cleanedShelfLocation.length > 50) {
+        return {
+            success: false,
+            message: "Shelf location cannot exceed 50 characters."
+        };
+    }
+
+    const newCopies = [];
+
+    for (let index = 0; index < numberOfCopies; index++) {
+        const newCopy = normalizeBookCopy({
+            id: generateId("copy"),
+            bookId: selectedBook.id,
+            status: "Available",
+            condition,
+            shelfLocation: cleanedShelfLocation,
+            createdAt: new Date().toISOString()
+        });
+
+        newCopies.push(newCopy);
+    }
+
+    const updatedCopies = [
+        ...bookCopies,
+        ...newCopies
+    ];
+
+    const saved = saveBookCopies(updatedCopies);
+
+    if (!saved) {
+        return {
+            success: false,
+            message: "Unable to save physical copies. Please check browser storage."
+        };
+    }
+
+    return {
+        success: true,
+        message: `${numberOfCopies} physical copy/copies added successfully.`,
+        copies: newCopies
+    };
+}
+
+
+/* =========================================
+   13. SAVE PHYSICAL COPIES
 ========================================= */
 
 function saveBookCopies(updatedCopies) {
+    const normalizedCopies = updatedCopies.map(
+        normalizeBookCopy
+    );
+
     const saved = saveToStorage(
         BOOK_COPIES_STORAGE_KEY,
-        updatedCopies
+        normalizedCopies
     );
 
     if (saved) {
-        bookCopies = updatedCopies;
-        return true;
+        bookCopies = normalizedCopies;
     }
 
-    return false;
+    return saved;
 }
 
 
 /* =========================================
-   15. CREATE INVENTORY METRIC
+10. BOOK INVENTORY CALCULATION
+========================================= */
+
+function getBookInventory(bookId) {
+
+const copiesForBook = bookCopies.filter(copy => {
+    return copy.bookId === bookId;
+});
+
+return {
+    total: copiesForBook.length,
+
+    available: copiesForBook.filter(copy =>
+        copy.status === "Available"
+    ).length,
+
+    borrowed: copiesForBook.filter(copy =>
+        copy.status === "Borrowed"
+    ).length,
+
+    overdue: copiesForBook.filter(copy =>
+        copy.status === "Overdue"
+    ).length
+};
+}
+
+
+/* =========================================
+11. MEMBER ID GENERATOR
+========================================= */
+
+function generateMemberNumber() {
+let highestNumber = 0;
+
+members.forEach(member => {
+    const match = String(member.memberId).match(/^MBR-(\d+)$/);
+
+    if (match) {
+        highestNumber = Math.max(
+            highestNumber,
+            Number(match[1])
+        );
+    }
+});
+
+return `MBR-${String(highestNumber + 1).padStart(4, "0")}`;
+}
+
+/* =========================================
+PHYSICAL-COPY FORM SUBMISSION
+========================================= */
+// True only while the program itself resets the copy form
+// after a successful save (see the "reset" listener below).
+let isResettingCopyFormAfterSave = false;
+copyForm.addEventListener("submit", function (event) {
+event.preventDefault();
+clearMessage(copyMessage);
+
+const bookId = copyBookSelect.value;
+const quantity = Number(copyQuantityInput.value);
+const condition = copyConditionSelect.value;
+const shelfLocation = copyShelfLocationInput.value.trim();
+
+if (!bookId) {
+    showMessage(copyMessage, "Please select a book title.", "error");
+    copyBookSelect.focus();
+    return;
+}
+
+if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+    showMessage(
+        copyMessage,
+        "Enter a whole number of copies between 1 and 100.",
+        "error"
+    );
+    copyQuantityInput.focus();
+    return;
+}
+
+if (!shelfLocation || shelfLocation.length > 50) {
+    showMessage(
+        copyMessage,
+        "Enter a shelf location (maximum 50 characters).",
+        "error"
+    );
+    copyShelfLocationInput.focus();
+    return;
+}
+
+const result = createPhysicalCopies(
+    bookId,
+    quantity,
+    condition,
+    shelfLocation
+);
+
+if (!result.success) {
+    showMessage(copyMessage, result.message, "error");
+    return;
+}
+
+// Refresh all screens that display inventory totals.
+refreshBookInterface();
+
+// Reset the form, then show the confirmation.
+// Reset the form, then show the confirmation.
+isResettingCopyFormAfterSave = true;
+copyForm.reset();
+isResettingCopyFormAfterSave = false;
+
+clearMessage(copyMessage);
+showMessage(copyMessage, result.message, "success");
+
+console.log("Physical copies created:", result.copies);
+});
+
+// Clear stale feedback when the user starts a new copy entry.
+copyForm.addEventListener("input", function () {
+clearMessage(copyMessage);
+});
+
+copyForm.addEventListener("change", function () {
+clearMessage(copyMessage);
+});
+
+copyForm.addEventListener("reset", function () {
+    // Ignore resets caused by a successful save.
+    if (isResettingCopyFormAfterSave) {
+        return;
+    }
+
+    // The "Clear Form" button: clear any old message.
+    window.setTimeout(function () {
+        clearMessage(copyMessage);
+    }, 0);
+});
+
+/* =========================================
+15. CREATE INVENTORY METRIC
 ========================================= */
 
 function createInventoryMetric(label, value, className) {
-    const item = document.createElement("div");
-    item.className = "inventory-item";
+const item = document.createElement("div");
+item.className = "inventory-item";
 
-    const metricLabel = document.createElement("span");
-    metricLabel.textContent = label;
+const metricLabel = document.createElement("span");
+metricLabel.textContent = label;
 
-    const metricValue = document.createElement("strong");
-    metricValue.className = className;
-    metricValue.textContent = String(value);
+const metricValue = document.createElement("strong");
+metricValue.className = className;
+metricValue.textContent = String(value);
 
-    item.append(metricLabel, metricValue);
+item.append(metricLabel, metricValue);
 
-    return item;
+return item;
 }
 
 
 /* =========================================
-   16. CREATE BOOK CARD
+16. CREATE BOOK CARD
 ========================================= */
 
 function createBookCard(book) {
-    const card = document.createElement("article");
-    card.className = "book-card";
+const card = document.createElement("article");
+card.className = "book-card";
 
-    const title = document.createElement("h3");
-    title.textContent = book.title;
+const title = document.createElement("h3");
+title.textContent = book.title;
 
-    const author = document.createElement("p");
-    author.className = "book-author";
-    author.textContent = `By ${book.author}`;
+const author = document.createElement("p");
+author.className = "book-author";
+author.textContent = `By ${book.author}`;
 
-    const details = document.createElement("div");
-    details.className = "book-details";
+const details = document.createElement("div");
+details.className = "book-details";
 
-    const category = document.createElement("p");
-    const categoryLabel = document.createElement("strong");
+const category = document.createElement("p");
+const categoryLabel = document.createElement("strong");
 
-    categoryLabel.textContent = "Category: ";
+categoryLabel.textContent = "Category: ";
 
-    category.append(
-        categoryLabel,
-        document.createTextNode(book.category)
-    );
+category.append(
+    categoryLabel,
+    document.createTextNode(book.category)
+);
 
-    const isbn = document.createElement("p");
-    const isbnLabel = document.createElement("strong");
+const isbn = document.createElement("p");
+const isbnLabel = document.createElement("strong");
 
-    isbnLabel.textContent = "ISBN: ";
+isbnLabel.textContent = "ISBN: ";
 
-    isbn.append(
-        isbnLabel,
-        document.createTextNode(book.isbn)
-    );
+isbn.append(
+    isbnLabel,
+    document.createTextNode(book.isbn)
+);
 
-    details.append(category, isbn);
-
-
-    // Calculate physical inventory.
-
-    const inventory = getBookInventory(book.id);
-
-    // Create inventory section.
-
-    const inventorySection = document.createElement("div");
-    inventorySection.className = "book-inventory";
-
-    const inventoryHeading = document.createElement("h4");
-    inventoryHeading.textContent = "Physical Inventory";
-
-    const inventoryGrid = document.createElement("div");
-    inventoryGrid.className = "inventory-grid";
-
-    inventoryGrid.append(
-        createInventoryMetric("Total", inventory.total, ""),
-        createInventoryMetric(
-            "Available",
-            inventory.available,
-            "inventory-available"
-        ),
-        createInventoryMetric(
-            "Borrowed",
-            inventory.borrowed,
-            "inventory-borrowed"
-        ),
-        createInventoryMetric(
-            "Overdue",
-            inventory.overdue,
-            "inventory-overdue"
-        )
-    );
-
-    inventorySection.append(
-        inventoryHeading,
-        inventoryGrid
-    );
+details.append(category, isbn);
 
 
-    // Create action footer.
+// Calculate physical inventory.
 
-    const footer = document.createElement("div");
-    footer.className = "book-card-footer";
+const inventory = getBookInventory(book.id);
 
-    const actions = document.createElement("div");
-    actions.className = "book-actions";
+// Create inventory section.
 
-    const editButton = document.createElement("button");
-    editButton.type = "button";
-    editButton.className = "edit-button";
-    editButton.dataset.action = "edit";
-    editButton.dataset.id = book.id;
-    editButton.textContent = "Edit";
+const inventorySection = document.createElement("div");
+inventorySection.className = "book-inventory";
 
-    editButton.setAttribute(
-        "aria-label",
-        `Edit ${book.title}`
-    );
+const inventoryHeading = document.createElement("h4");
+inventoryHeading.textContent = "Physical Inventory";
 
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.className = "delete-button";
-    deleteButton.dataset.action = "delete";
-    deleteButton.dataset.id = book.id;
-    deleteButton.textContent = "Delete";
+const inventoryGrid = document.createElement("div");
+inventoryGrid.className = "inventory-grid";
 
-    deleteButton.setAttribute(
-        "aria-label",
-        `Delete ${book.title}`
-    );
+inventoryGrid.append(
+    createInventoryMetric("Total", inventory.total, ""),
+    createInventoryMetric(
+        "Available",
+        inventory.available,
+        "inventory-available"
+    ),
+    createInventoryMetric(
+        "Borrowed",
+        inventory.borrowed,
+        "inventory-borrowed"
+    ),
+    createInventoryMetric(
+        "Overdue",
+        inventory.overdue,
+        "inventory-overdue"
+    )
+);
 
-    actions.append(editButton, deleteButton);
-    footer.appendChild(actions);
+inventorySection.append(
+    inventoryHeading,
+    inventoryGrid
+);
+
+// =========================================
+// DISPLAY PHYSICAL COPY LOCATIONS
+// =========================================
+
+const copyLocationSection = document.createElement("div");
+copyLocationSection.className = "copy-location-section";
+
+const copyLocationHeading = document.createElement("h4");
+copyLocationHeading.textContent = "Copy Locations";
+
+const copyLocationList = document.createElement("ul");
+copyLocationList.className = "copy-location-list";
+
+// Find all physical copies belonging to this book.
+const copiesForBook = bookCopies.filter(copy => {
+    return copy.bookId === book.id;
+});
+
+// Display each physical copy.
+if (copiesForBook.length > 0) {
+
+    copiesForBook.forEach((copy, index) => {
+
+        const listItem = document.createElement("li");
+
+        const location = copy.shelfLocation || "Location not assigned";
+
+        const status = copy.status || "Unknown";
+
+        const copyDetails = document.createElement("span");
+        copyDetails.textContent =
+            `Copy ${index + 1}: ${location} | ${status}`;
+
+        const editLocationButton = document.createElement("button");
+        editLocationButton.type = "button";
+        editLocationButton.textContent = "Edit Location";
+        editLocationButton.dataset.action = "edit-copy-location";
+        editLocationButton.dataset.id = book.id;
+        editLocationButton.dataset.copyId = copy.id;
+        editLocationButton.className = "edit-button";
+        editLocationButton.setAttribute(
+            "aria-label",
+            `Edit location for copy ${index + 1} of ${book.title}`
+        );
+
+        listItem.append(copyDetails, editLocationButton);
+        copyLocationList.appendChild(listItem);
+    });
+
+} else {
+
+    const emptyItem = document.createElement("li");
+
+    emptyItem.textContent = "No physical copies registered.";
+
+    copyLocationList.appendChild(emptyItem);
+}
+
+copyLocationSection.append(
+    copyLocationHeading,
+    copyLocationList
+);
 
 
-    // Assemble the complete card.
+// Create action footer.
 
-    card.append(
-        title,
-        author,
-        details,
-        inventorySection,
-        footer
-    );
+const footer = document.createElement("div");
+footer.className = "book-card-footer";
 
-    return card;
+const actions = document.createElement("div");
+actions.className = "book-actions";
+
+const editButton = document.createElement("button");
+editButton.type = "button";
+editButton.className = "edit-button";
+editButton.dataset.action = "edit";
+editButton.dataset.id = book.id;
+editButton.textContent = "Edit";
+
+editButton.setAttribute(
+    "aria-label",
+    `Edit ${book.title}`
+);
+
+const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.className = "delete-button";
+deleteButton.dataset.action = "delete";
+deleteButton.dataset.id = book.id;
+deleteButton.textContent = "Delete";
+
+deleteButton.setAttribute(
+    "aria-label",
+    `Delete ${book.title}`
+);
+
+actions.append(editButton, deleteButton);
+footer.appendChild(actions);
+
+
+// Assemble the complete card.
+
+card.append(
+    title,
+    author,
+    details,
+    inventorySection,
+    copyLocationSection,
+    footer
+);
+
+return card;
 }
 
 
 /* =========================================
-   17. DISPLAY BOOKS
+17. DISPLAY BOOKS
 ========================================= */
 
 function displayBooks(bookArray) {
@@ -971,10 +1228,54 @@ function updateCategoryFilter() {
 
 
 /* =========================================
+   POPULATE PHYSICAL-COPY BOOK DROPDOWN
+========================================= */
+
+function populateCopyBookSelect() {
+
+    // Remember the currently selected book.
+    const previousSelection = copyBookSelect.value;
+
+    // Clear the existing options.
+    copyBookSelect.innerHTML = "";
+
+    // Create the default placeholder.
+    const placeholder = document.createElement("option");
+
+    placeholder.value = "";
+    placeholder.textContent = "Choose a book";
+
+    copyBookSelect.appendChild(placeholder);
+
+    // Add every catalogue title to the dropdown.
+    books.forEach(book => {
+
+        const option = document.createElement("option");
+
+        option.value = book.id;
+        option.textContent = book.title;
+
+        copyBookSelect.appendChild(option);
+
+    });
+
+    // Restore the previous selection if it still exists.
+    const selectionStillExists = books.some(book => {
+        return book.id === previousSelection;
+    });
+
+    if (selectionStillExists) {
+        copyBookSelect.value = previousSelection;
+    }
+}
+
+
+/* =========================================
    20. SEARCH AND FILTER LOGIC
 ========================================= */
 
 function refreshBookInterface() {
+    populateCopyBookSelect();
     updateCategoryFilter();
 
     const searchTerm = bookSearch.value
@@ -1005,7 +1306,6 @@ function refreshBookInterface() {
 /* =========================================
    21. DASHBOARD STATISTICS
 ========================================= */
-
 
 function updateDashboard() {
 
@@ -1264,7 +1564,7 @@ bookForm.addEventListener("submit", function (event) {
 
         showMessage(
             bookMessage,
-            "New book title added successfully. Add its physical copies when copy management is available.",
+            "New catalogue title added successfully. Use the Physical Inventory form to add its copies.",
             "success"
         );
     } else {
@@ -1275,6 +1575,63 @@ bookForm.addEventListener("submit", function (event) {
         );
     }
 });
+
+
+/* =========================================
+   EDIT PHYSICAL COPY LOCATION
+========================================= */
+
+function editCopyLocation(bookId, copyId) {
+
+    const copy = bookCopies.find(item => {
+        return item.id === copyId && item.bookId === bookId;
+    });
+
+    if (!copy) {
+        alert("Physical copy not found.");
+        return;
+    }
+
+    const currentLocation = copy.shelfLocation || "";
+
+    const newLocation = prompt(
+        "Enter the shelf location for this copy:",
+        currentLocation
+    );
+
+    // Stop if the librarian cancels.
+    if (newLocation === null) {
+        return;
+    }
+
+    const cleanedLocation = newLocation.trim();
+
+    if (cleanedLocation.length > 50) {
+        alert("Shelf location cannot exceed 50 characters.");
+        return;
+    }
+
+    const updatedCopies = bookCopies.map(item => {
+
+        if (item.id === copyId) {
+            return {
+                ...item,
+                shelfLocation: cleanedLocation
+            };
+        }
+
+        return item;
+    });
+
+    const saved = saveBookCopies(updatedCopies);
+
+    if (saved) {
+        refreshBookInterface();
+        alert("Copy location updated successfully.");
+    } else {
+        alert("Could not save the updated copy location.");
+    }
+}
 
 
 /* =========================================
@@ -1295,6 +1652,11 @@ bookList.addEventListener("click", function (event) {
 
     if (action === "delete") {
         deleteBook(bookId);
+    }
+
+    if (action === "edit-copy-location") {
+        const copyId = button.dataset.copyId;
+        editCopyLocation(bookId, copyId);
     }
 });
 
@@ -1364,6 +1726,7 @@ function saveMembers(updatedMembers) {
 
     if (saved) {
         members = updatedMembers;
+
         return true;
     }
 
