@@ -230,7 +230,6 @@ function keepCorruptCopy(key, rawText) {
     }
 }
 
-
 function loadFromStorage(key, fallbackData) {
     let savedData = null;
 
@@ -527,12 +526,26 @@ repairBookCopyIds();
 
 function migrateExistingBooksToCopies() {
 
-    const migrationStatus = localStorage.getItem(
-        BOOK_COPIES_MIGRATION_KEY
-    );
+    let migrationStatus = null;
+    let existingCopyStorage = null;
 
-       // Accept both the plain marker and one saved with quotes.
-       if (
+    try {
+        migrationStatus = localStorage.getItem(
+            BOOK_COPIES_MIGRATION_KEY
+        );
+        existingCopyStorage = localStorage.getItem(
+            BOOK_COPIES_STORAGE_KEY
+        );
+    } catch (error) {
+        console.error(
+            "Migration skipped because storage is unavailable.",
+            error
+        );
+        return;
+    }
+
+    // Accept both the plain marker and one saved with quotes.
+    if (
         migrationStatus === "completed" ||
         migrationStatus === "\"completed\""
     ) {
@@ -548,9 +561,6 @@ function migrateExistingBooksToCopies() {
         console.error("Migration skipped because stored data is unreadable.");
         return;
     }
-    const existingCopyStorage = localStorage.getItem(
-        BOOK_COPIES_STORAGE_KEY
-    );
 
     if (existingCopyStorage !== null) {
         console.log(
