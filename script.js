@@ -75,6 +75,8 @@ const BOOK_COPIES_STORAGE_KEY = "libraryBookCopies";
 const BOOK_COPIES_MIGRATION_KEY =
     "libraryBookCopiesMigrationV1";
 
+// Remembers the last accession number handed out. It only ever goes up.
+const ACCESSION_COUNTER_KEY = "libraryAccessionCounter";
 
 /* =========================================
    4. DOM ELEMENTS
@@ -614,6 +616,127 @@ function migrateExistingBooksToCopies() {
 
 
 migrateExistingBooksToCopies();
+
+
+/* =========================================
+   9A. PERMANENT ACCESSION NUMBERS
+========================================= */
+
+function formatAccessionNumber(number) {
+    return `ACC-${String(number).padStart(4, "0")}`;
+}
+
+
+// Returns the highest accession number ever used, taking the larger
+// of the saved counter and the numbers found on the copies.
+function getHighestAccessionNumberInUse() {
+    let storedCounter = 0;
+
+    try {
+        const value = Number(
+            localStorage.getItem(ACCESSION_COUNTER_KEY)
+        );
+
+        if (Number.isInteger(value) && value > 0) {
+            storedCounter = value;
+        }
+    } catch (error) {
+        console.error("Could not read the accession counter:", error);
+    }
+
+    let highestOnCopies = 0;
+
+    bookCopies.forEach(copy => {
+        const match = String(copy.accessionNumber || "")
+            .match(/^ACC-(\d+)$/);
+
+        if (match) {
+            highestOnCopies = Math.max(
+                highestOnCopies,
+                Number(match[1])
+            );
+        }
+    });
+
+    return Math.max(storedCounter, highestOnCopies);
+}
+
+
+function saveAccessionCounter(number) {
+    try {
+        localStorage.setItem(ACCESSION_COUNTER_KEY, String(number));
+        return true;
+
+    } catch (error) {
+        console.error("Could not save the accession counter:", error);
+        return false;
+    }
+}
+
+
+// One-time migration: gives a number to every copy that has none.
+// Copies that already have a number are never changed.
+function assignMissingAccessionNumbers() {
+
+    if (storageProblemKeys.has(BOOK_COPIES_STORAGE_KEY)) {
+        console.error(
+            "Accession numbering skipped because copy data is unreadable."
+        );
+        return;
+    }
+
+    // Copies without a number, oldest first.
+    const missing = bookCopies
+        .map((copy, position) => ({ copy, position }))
+        .filter(entry => !entry.copy.accessionNumber)
+        .sort((a, b) => {
+            const dateA = Date.parse(a.copy.createdAt) || 0;
+            const dateB = Date.parse(b.copy.createdAt) || 0;
+
+            return dateA - dateB || a.position - b.position;
+        });
+
+    if (missing.length === 0) {
+        return;
+    }
+
+    let lastNumber = getHighestAccessionNumberInUse();
+    const numberByCopyId = new Map();
+
+    missing.forEach(entry => {
+        lastNumber++;
+
+        numberByCopyId.set(
+            entry.copy.id,
+            formatAccessionNumber(lastNumber)
+        );
+    });
+
+    const updatedCopies = bookCopies.map(copy => {
+        if (numberByCopyId.has(copy.id)) {
+            return {
+                ...copy,
+                accessionNumber: numberByCopyId.get(copy.id)
+            };
+        }
+
+        return copy;
+    });
+
+    if (!saveBookCopies(updatedCopies)) {
+        console.error("Accession numbering failed. Nothing was changed.");
+        return;
+    }
+
+    saveAccessionCounter(lastNumber);
+
+    console.log(
+        `Accession numbers assigned to ${missing.length} copies.`
+    );
+}
+
+
+assignMissingAccessionNumbers();
 
 
 /* =========================================
