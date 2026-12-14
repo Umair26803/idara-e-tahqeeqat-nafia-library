@@ -885,8 +885,14 @@ function createPhysicalCopies(
 
     const newCopies = [];
 
+    // The last accession number handed out so far.
+    let lastAccessionNumber = getHighestAccessionNumberInUse();
+
     for (let index = 0; index < numberOfCopies; index++) {
+        lastAccessionNumber++;
+
         const newCopy = normalizeBookCopy({
+            accessionNumber: formatAccessionNumber(lastAccessionNumber),
             id: generateId("copy"),
             bookId: selectedBook.id,
             status: "Available",
@@ -912,8 +918,11 @@ function createPhysicalCopies(
         };
     }
 
-    return {
-        success: true,
+        // Remember the last number handed out. This only ever goes up.
+        saveAccessionCounter(lastAccessionNumber);
+
+        return {
+            success: true,
         message: `${numberOfCopies} physical copy/copies added successfully.`,
         copies: newCopies
     };
