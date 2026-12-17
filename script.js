@@ -917,7 +917,7 @@ function createPhysicalCopies(
             message: "Unable to save physical copies. Please check browser storage."
         };
     }
-    
+
 }
 
 
@@ -1211,9 +1211,12 @@ if (copiesForBook.length > 0) {
 
         const status = copy.status || "Unknown";
 
+        // Use the permanent number; fall back to the old label if a copy has none.
+        const copyLabel = copy.accessionNumber || `Copy ${index + 1}`;
+
         const copyDetails = document.createElement("span");
         copyDetails.textContent =
-            `Copy ${index + 1}: ${location} | ${status}`;
+            `${copyLabel}: ${location} | ${status}`;
 
         const editLocationButton = document.createElement("button");
         editLocationButton.type = "button";
@@ -1224,7 +1227,7 @@ if (copiesForBook.length > 0) {
         editLocationButton.className = "edit-button";
         editLocationButton.setAttribute(
             "aria-label",
-            `Edit location for copy ${index + 1} of ${book.title}`
+            `Edit location for ${copyLabel} of ${book.title}`
         );
 
         listItem.append(copyDetails, editLocationButton);
