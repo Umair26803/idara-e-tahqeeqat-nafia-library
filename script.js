@@ -917,15 +917,7 @@ function createPhysicalCopies(
             message: "Unable to save physical copies. Please check browser storage."
         };
     }
-
-        // Remember the last number handed out. This only ever goes up.
-        saveAccessionCounter(lastAccessionNumber);
-
-        return {
-            success: true,
-        message: `${numberOfCopies} physical copy/copies added successfully.`,
-        copies: newCopies
-    };
+    
 }
 
 
