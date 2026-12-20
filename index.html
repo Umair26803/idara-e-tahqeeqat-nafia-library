@@ -364,6 +364,55 @@
         </footer>
 
     </div>
+        <!-- EDIT PHYSICAL COPY DIALOG (opened by JavaScript in the next lesson) -->
+        <dialog id="copyEditDialog" class="copy-edit-dialog" aria-labelledby="copyEditTitle">
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">PHYSICAL INVENTORY</span>
+                    <h2 id="copyEditTitle">Edit Physical Copy</h2>
+                    <p>Update the condition or shelf location of this copy.</p>
+                </div>
+            </div>
+    
+            <form id="copyEditForm" novalidate>
+                <input type="hidden" id="copyEditBookId">
+                <input type="hidden" id="copyEditCopyId">
+    
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="copyEditAccession">Accession Number</label>
+                        <input type="text" id="copyEditAccession" readonly>
+                    </div>
+    
+                    <div class="form-group">
+                        <label for="copyEditBookTitle">Book Title</label>
+                        <input type="text" id="copyEditBookTitle" readonly>
+                    </div>
+    
+                    <div class="form-group">
+                        <label for="copyEditCondition">Physical Condition</label>
+                        <select id="copyEditCondition" required>
+                            <option value="Excellent">Excellent</option>
+                            <option value="Good">Good</option>
+                            <option value="Fair">Fair</option>
+                            <option value="Damaged">Damaged</option>
+                        </select>
+                    </div>
+    
+                    <div class="form-group">
+                        <label for="copyEditShelfLocation">Shelf Location</label>
+                        <input type="text" id="copyEditShelfLocation" placeholder="Example: A-01" maxlength="50" required>
+                    </div>
+                </div>
+    
+                <div class="form-actions">
+                    <button type="submit" id="copyEditSaveButton" class="primary-button">Save Changes</button>
+                    <button type="button" id="copyEditCancelButton" class="secondary-button">Cancel</button>
+                </div>
+    
+                <p id="copyEditMessage" class="form-message" role="status" aria-live="polite"></p>
+            </form>
+        </dialog>
 
     <script src="./script.js"></script>
 </body>
