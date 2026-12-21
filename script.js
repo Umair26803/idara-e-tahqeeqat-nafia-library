@@ -1776,6 +1776,22 @@ bookForm.addEventListener("submit", function (event) {
    EDIT PHYSICAL COPY LOCATION
 ========================================= */
 
+const copyEditDialog = document.getElementById("copyEditDialog");
+const copyEditForm = document.getElementById("copyEditForm");
+const copyEditBookIdInput = document.getElementById("copyEditBookId");
+const copyEditCopyIdInput = document.getElementById("copyEditCopyId");
+const copyEditAccessionInput = document.getElementById("copyEditAccession");
+const copyEditBookTitleInput = document.getElementById("copyEditBookTitle");
+const copyEditConditionInput = document.getElementById("copyEditCondition");
+const copyEditShelfLocationInput = document.getElementById("copyEditShelfLocation");
+const copyEditCancelButton = document.getElementById("copyEditCancelButton");
+const copyEditMessage = document.getElementById("copyEditMessage");
+
+const COPY_EDIT_CONDITIONS = ["Excellent", "Good", "Fair", "Damaged"];
+const COPY_SHELF_LOCATION_MAX_LENGTH = 50;
+
+
+// Opens the dialog and fills it with the chosen copy's details.
 function editCopyLocation(bookId, copyId) {
 
     const copy = bookCopies.find(item => {
@@ -1787,31 +1803,71 @@ function editCopyLocation(bookId, copyId) {
         return;
     }
 
-    const currentLocation = copy.shelfLocation || "";
+    const book = books.find(item => item.id === bookId);
 
-    const newLocation = prompt(
-        "Enter the shelf location for this copy:",
-        currentLocation
-    );
+    copyEditBookIdInput.value = bookId;
+    copyEditCopyIdInput.value = copyId;
+    copyEditAccessionInput.value = copy.accessionNumber || "Not assigned";
+    copyEditBookTitleInput.value = book ? book.title : "Unknown book";
+    copyEditShelfLocationInput.value = copy.shelfLocation || "";
 
-    // Stop if the librarian cancels.
-    if (newLocation === null) {
+    // If the stored condition is not one of the four, leave the choice
+    // empty so the librarian must pick one (nothing is guessed).
+    const matchingCondition = COPY_EDIT_CONDITIONS.find(item => {
+        return item.toLowerCase() === String(copy.condition || "").toLowerCase();
+    });
+
+    copyEditConditionInput.value = matchingCondition || "";
+
+    copyEditMessage.textContent = "";
+    copyEditDialog.showModal();
+    copyEditShelfLocationInput.focus();
+}
+
+
+// Saves the dialog's changes (condition and shelf location only).
+copyEditForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const bookId = copyEditBookIdInput.value;
+    const copyId = copyEditCopyIdInput.value;
+    const condition = copyEditConditionInput.value;
+    const shelfLocation = copyEditShelfLocationInput.value.trim();
+
+    if (!COPY_EDIT_CONDITIONS.includes(condition)) {
+        showMessage(copyEditMessage, "Please choose a physical condition.", "error");
         return;
     }
 
-    const cleanedLocation = newLocation.trim();
+    if (!shelfLocation) {
+        showMessage(copyEditMessage, "Shelf location is required.", "error");
+        return;
+    }
 
-    if (cleanedLocation.length > 50) {
-        alert("Shelf location cannot exceed 50 characters.");
+    if (shelfLocation.length > COPY_SHELF_LOCATION_MAX_LENGTH) {
+        showMessage(
+            copyEditMessage,
+            `Shelf location cannot exceed ${COPY_SHELF_LOCATION_MAX_LENGTH} characters.`,
+            "error"
+        );
+        return;
+    }
+
+    const copyStillExists = bookCopies.some(item => {
+        return item.id === copyId && item.bookId === bookId;
+    });
+
+    if (!copyStillExists) {
+        showMessage(copyEditMessage, "This copy no longer exists.", "error");
         return;
     }
 
     const updatedCopies = bookCopies.map(item => {
-
-        if (item.id === copyId) {
+        if (item.id === copyId && item.bookId === bookId) {
             return {
                 ...item,
-                shelfLocation: cleanedLocation
+                condition,
+                shelfLocation
             };
         }
 
@@ -1820,13 +1876,23 @@ function editCopyLocation(bookId, copyId) {
 
     const saved = saveBookCopies(updatedCopies);
 
-    if (saved) {
-        refreshBookInterface();
-        alert("Copy location updated successfully.");
-    } else {
-        alert("Could not save the updated copy location.");
+    if (!saved) {
+        showMessage(
+            copyEditMessage,
+            "Could not save the changes. Please check browser storage.",
+            "error"
+        );
+        return;
     }
-}
+
+    refreshBookInterface();
+    copyEditDialog.close();
+});
+
+
+copyEditCancelButton.addEventListener("click", function () {
+    copyEditDialog.close();
+});
 
 
 /* =========================================
