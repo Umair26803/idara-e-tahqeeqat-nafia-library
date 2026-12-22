@@ -413,6 +413,30 @@
                 <p id="copyEditMessage" class="form-message" role="status" aria-live="polite"></p>
             </form>
         </dialog>
+            <!-- DELETE PHYSICAL COPY DIALOG -->
+    <dialog id="copyDeleteDialog" class="copy-edit-dialog" aria-labelledby="copyDeleteTitle">
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">PHYSICAL INVENTORY</span>
+                <h2 id="copyDeleteTitle">Delete Physical Copy</h2>
+                <p>This removes the copy record permanently. Its accession number will never be used again.</p>
+            </div>
+        </div>
+
+        <form id="copyDeleteForm" novalidate>
+            <input type="hidden" id="copyDeleteBookId">
+            <input type="hidden" id="copyDeleteCopyId">
+
+            <p>Are you sure you want to delete copy <strong id="copyDeleteAccession"></strong> of <strong id="copyDeleteBookTitle"></strong>?</p>
+
+            <div class="form-actions">
+                <button type="submit" id="copyDeleteConfirmButton" class="primary-button">Delete Copy</button>
+                <button type="button" id="copyDeleteCancelButton" class="secondary-button">Cancel</button>
+            </div>
+
+            <p id="copyDeleteMessage" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+    </dialog>
 
     <script src="./script.js"></script>
 </body>

@@ -1237,7 +1237,19 @@ if (copiesForBook.length > 0) {
             `Edit location for ${copyLabel} of ${book.title}`
         );
 
-        listItem.append(copyDetails, editLocationButton);
+        const deleteCopyButton = document.createElement("button");
+        deleteCopyButton.type = "button";
+        deleteCopyButton.textContent = "Delete";
+        deleteCopyButton.dataset.action = "delete-copy";
+        deleteCopyButton.dataset.id = book.id;
+        deleteCopyButton.dataset.copyId = copy.id;
+        deleteCopyButton.className = "delete-button";
+        deleteCopyButton.setAttribute(
+            "aria-label",
+            `Delete ${copyLabel} of ${book.title}`
+        );
+
+        listItem.append(copyDetails, editLocationButton, deleteCopyButton);
         copyLocationList.appendChild(listItem);
     });
 
@@ -1894,7 +1906,104 @@ copyEditCancelButton.addEventListener("click", function () {
     copyEditDialog.close();
 });
 
+const copyDeleteDialog = document.getElementById("copyDeleteDialog");
+const copyDeleteForm = document.getElementById("copyDeleteForm");
+const copyDeleteBookIdInput = document.getElementById("copyDeleteBookId");
+const copyDeleteCopyIdInput = document.getElementById("copyDeleteCopyId");
+const copyDeleteAccessionText = document.getElementById("copyDeleteAccession");
+const copyDeleteBookTitleText = document.getElementById("copyDeleteBookTitle");
+const copyDeleteConfirmButton = document.getElementById("copyDeleteConfirmButton");
+const copyDeleteCancelButton = document.getElementById("copyDeleteCancelButton");
+const copyDeleteMessage = document.getElementById("copyDeleteMessage");
 
+
+// Opens the confirmation dialog for one physical copy.
+function deleteCopy(bookId, copyId) {
+
+    const copy = bookCopies.find(item => {
+        return item.id === copyId && item.bookId === bookId;
+    });
+
+    if (!copy) {
+        alert("Physical copy not found.");
+        return;
+    }
+
+    const book = books.find(item => item.id === bookId);
+
+    copyDeleteBookIdInput.value = bookId;
+    copyDeleteCopyIdInput.value = copyId;
+    copyDeleteAccessionText.textContent = copy.accessionNumber || "this copy";
+    copyDeleteBookTitleText.textContent = book ? book.title : "Unknown book";
+
+    if (copy.status === "Available") {
+        copyDeleteMessage.textContent = "";
+        copyDeleteConfirmButton.disabled = false;
+    } else {
+        showMessage(
+            copyDeleteMessage,
+            `Only Available copies can be deleted. This copy is currently ${copy.status}.`,
+            "error"
+        );
+        copyDeleteConfirmButton.disabled = true;
+    }
+
+    copyDeleteDialog.showModal();
+
+    // Safer default: the cursor starts on Cancel, not on Delete.
+    copyDeleteCancelButton.focus();
+}
+
+
+// Deletes the copy only after the librarian confirms.
+copyDeleteForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const bookId = copyDeleteBookIdInput.value;
+    const copyId = copyDeleteCopyIdInput.value;
+
+    const copy = bookCopies.find(item => {
+        return item.id === copyId && item.bookId === bookId;
+    });
+
+    if (!copy) {
+        showMessage(copyDeleteMessage, "This copy no longer exists.", "error");
+        return;
+    }
+
+    // Checked again here, not only when the dialog opened.
+    if (copy.status !== "Available") {
+        showMessage(
+            copyDeleteMessage,
+            `Only Available copies can be deleted. This copy is currently ${copy.status}.`,
+            "error"
+        );
+        return;
+    }
+
+    const updatedCopies = bookCopies.filter(item => {
+        return !(item.id === copyId && item.bookId === bookId);
+    });
+
+    const saved = saveBookCopies(updatedCopies);
+
+    if (!saved) {
+        showMessage(
+            copyDeleteMessage,
+            "Could not delete the copy. Please check browser storage.",
+            "error"
+        );
+        return;
+    }
+
+    refreshBookInterface();
+    copyDeleteDialog.close();
+});
+
+
+copyDeleteCancelButton.addEventListener("click", function () {
+    copyDeleteDialog.close();
+});
 /* =========================================
    26. BOOK CARD ACTIONS
 ========================================= */
@@ -1918,6 +2027,11 @@ bookList.addEventListener("click", function (event) {
     if (action === "edit-copy-location") {
         const copyId = button.dataset.copyId;
         editCopyLocation(bookId, copyId);
+    }
+    
+    if (action === "delete-copy") {
+        const copyId = button.dataset.copyId;
+        deleteCopy(bookId, copyId);
     }
 });
 
