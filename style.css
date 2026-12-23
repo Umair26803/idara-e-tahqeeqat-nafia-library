@@ -1467,3 +1467,14 @@ select:focus-visible {
     flex-wrap: wrap;
     gap: 6px;
 }
+
+
+/* =========================================
+   31. MEMBER STATUS COLOURS
+========================================= */
+
+.member-status-inactive {
+    background: var(--surface-soft);
+    color: var(--muted);
+    border: 1px solid var(--border);
+}

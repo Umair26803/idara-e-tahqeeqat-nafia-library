@@ -152,6 +152,8 @@ const secondAddBookButton =
 
 const memberForm =
     document.getElementById("memberForm");
+    
+const memberStatusInput = document.getElementById("memberStatus");
 
 const memberNameInput =
     document.getElementById("memberName");
@@ -341,6 +343,20 @@ function normalizeMember(member = {}) {
         member = {};
     }
 
+    // Only these two statuses are allowed for a member.
+    const allowedStatuses = [
+        "Active",
+        "Inactive"
+    ];
+
+    const storedStatus = String(
+        member.status || "Active"
+    ).trim().toLowerCase();
+
+    const validStatus = allowedStatuses.find(
+        status => status.toLowerCase() === storedStatus
+    ) || "Active";
+
     return {
         ...member,
 
@@ -350,7 +366,7 @@ function normalizeMember(member = {}) {
         email: String(member.email || "").trim(),
         phone: String(member.phone || "").trim(),
         membershipDate: String(member.membershipDate || ""),
-        status: String(member.status || "Active").trim()
+        status: validStatus
     };
 }
 
@@ -2184,7 +2200,7 @@ function editMember(memberId) {
     memberNameInput.value = member.name;
     memberEmailInput.value = member.email;
     memberPhoneInput.value = member.phone;
-
+    memberStatusInput.value = member.status;
     memberSubmitButton.textContent = "Update Member";
     cancelMemberEditButton.classList.remove("hidden");
 
@@ -2239,7 +2255,7 @@ function displayMembers() {
         date.textContent = `Joined: ${member.membershipDate}`;
 
         const status = document.createElement("span");
-        status.className = "member-status";
+        status.className = `member-status member-status-${member.status.toLowerCase()}`;
         status.textContent = member.status;
 
         const actions = document.createElement("div");
@@ -2385,6 +2401,7 @@ memberForm.addEventListener("submit", function (event) {
     const name = memberNameInput.value.trim();
     const email = memberEmailInput.value.trim();
     const phone = memberPhoneInput.value.trim();
+    const memberStatus = memberStatusInput.value;
 
     const editingId = editingMemberIdInput.value;
 
@@ -2427,6 +2444,16 @@ memberForm.addEventListener("submit", function (event) {
 
         return;
     }
+    
+    if (memberStatus !== "Active" && memberStatus !== "Inactive") {
+        showMessage(
+            memberMessage,
+            "Please choose a valid membership status.",
+            "error"
+        );
+
+        return;
+    }
 
     if (isDuplicateEmail(email, editingId)) {
         showMessage(
@@ -2464,6 +2491,13 @@ memberForm.addEventListener("submit", function (event) {
             email,
             phone
         };
+        const updatedMember = {
+            ...existingMember,
+            name,
+            email,
+            phone,
+            status: memberStatus
+        };
 
         updatedMembers = members.map(member =>
             member.id === editingId
@@ -2482,7 +2516,7 @@ memberForm.addEventListener("submit", function (event) {
             email,
             phone,
             membershipDate: getLocalDate(),
-            status: "Active"
+            status: memberStatus
         };
 
         updatedMembers = [...members, newMember];
