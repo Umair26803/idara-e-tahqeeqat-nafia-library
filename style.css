@@ -1450,3 +1450,20 @@ select:focus-visible {
         padding: 19px 15px;
     }
 }
+
+
+/* =========================================
+   30. COPY ROWS INSIDE BOOK CARDS
+========================================= */
+
+.copy-location-list .delete-button {
+    flex-shrink: 0;
+    padding: 6px 9px;
+    font-size: 10px;
+}
+
+.copy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}

@@ -1221,9 +1221,13 @@ if (copiesForBook.length > 0) {
         // Use the permanent number; fall back to the old label if a copy has none.
         const copyLabel = copy.accessionNumber || `Copy ${index + 1}`;
 
-        const copyDetails = document.createElement("span");
-        copyDetails.textContent =
-            `${copyLabel}: ${location} | ${status}`;
+                const copyDetails = document.createElement("span");
+        copyDetails.textContent = `${copyLabel}: ${location}`;
+
+        // Coloured status badge (the colours already exist in the CSS).
+        const statusBadge = document.createElement("strong");
+        statusBadge.className = `status-badge status-${status.toLowerCase()}`;
+        statusBadge.textContent = status;
 
         const editLocationButton = document.createElement("button");
         editLocationButton.type = "button";
@@ -1249,7 +1253,11 @@ if (copiesForBook.length > 0) {
             `Delete ${copyLabel} of ${book.title}`
         );
 
-        listItem.append(copyDetails, editLocationButton, deleteCopyButton);
+                const copyActions = document.createElement("div");
+        copyActions.className = "copy-actions";
+        copyActions.append(editLocationButton, deleteCopyButton);
+
+        listItem.append(copyDetails, statusBadge, copyActions);
         copyLocationList.appendChild(listItem);
     });
 
