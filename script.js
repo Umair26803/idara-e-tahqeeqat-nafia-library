@@ -155,6 +155,16 @@ const memberForm =
     
 const memberStatusInput = document.getElementById("memberStatus");
 
+const memberSearchInput = document.getElementById("memberSearch");
+const memberStatusFilterSelect = document.getElementById("memberStatusFilter");
+
+memberSearchInput.addEventListener("input", function () {
+    displayMembers();
+});
+
+memberStatusFilterSelect.addEventListener("change", function () {
+    displayMembers();
+});
 const memberNameInput =
     document.getElementById("memberName");
 
@@ -2232,10 +2242,39 @@ function displayMembers() {
 
         return;
     }
+    
+    // Apply the search box and the status filter.
+    // This only changes what is shown; saved data is never changed.
+    const searchTerm = memberSearchInput.value.trim().toLowerCase();
+    const selectedStatus = memberStatusFilterSelect.value;
 
+    const visibleMembers = members.filter(member => {
+        const matchesSearch =
+            member.name.toLowerCase().includes(searchTerm) ||
+            member.memberId.toLowerCase().includes(searchTerm) ||
+            member.email.toLowerCase().includes(searchTerm) ||
+            member.phone.toLowerCase().includes(searchTerm);
+
+        const matchesStatus =
+            selectedStatus === "all" ||
+            member.status === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    if (visibleMembers.length === 0) {
+        const noMatchMessage = document.createElement("p");
+
+        noMatchMessage.className = "empty-message";
+        noMatchMessage.textContent = "No members match your search.";
+
+        memberList.appendChild(noMatchMessage);
+
+        return;
+    }
     const fragment = document.createDocumentFragment();
 
-    members.forEach(member => {
+    visibleMembers.forEach(member => {
         const card = document.createElement("article");
         card.className = "member-card";
 

@@ -338,7 +338,25 @@
                         <p>View the students, researchers and members registered with the academy.</p>
                     </div>
                 </div>
+                <div class="toolbar">
+                    <div class="search-wrapper">
+                        <input
+                            type="search"
+                            id="memberSearch"
+                            placeholder="Search members by name, ID, email or phone..."
+                            aria-label="Search members"
+                        >
+                    </div>
 
+                    <div class="filter-wrapper">
+                        <label for="memberStatusFilter">Status</label>
+                        <select id="memberStatusFilter">
+                            <option value="all">All Members</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
                 <div id="memberList" class="member-grid"></div>
             </section>
 
