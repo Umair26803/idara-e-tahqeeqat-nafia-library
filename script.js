@@ -2489,12 +2489,6 @@ memberForm.addEventListener("submit", function (event) {
             ...existingMember,
             name,
             email,
-            phone
-        };
-        const updatedMember = {
-            ...existingMember,
-            name,
-            email,
             phone,
             status: memberStatus
         };
