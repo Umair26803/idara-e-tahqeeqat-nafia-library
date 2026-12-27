@@ -77,6 +77,7 @@ const BOOK_COPIES_MIGRATION_KEY =
 
 // Remembers the last accession number handed out. It only ever goes up.
 const ACCESSION_COUNTER_KEY = "libraryAccessionCounter";
+const MEMBER_COUNTER_KEY = "libraryMemberCounter";
 
 /* =========================================
    4. DOM ELEMENTS
@@ -545,6 +546,7 @@ function repairBookCopyIds() {
 repairBookIds();
 repairMemberIds();
 repairMemberNumbers();
+syncMemberCounter();
 repairBookCopyIds();
 
 
@@ -1008,21 +1010,68 @@ return {
 11. MEMBER ID GENERATOR
 ========================================= */
 
-function generateMemberNumber() {
-let highestNumber = 0;
+// The highest member number ever handed out: the larger of the saved
+// counter and the highest number on any current member.
+function getHighestMemberNumberInUse() {
+    let storedCounter = 0;
 
-members.forEach(member => {
-    const match = String(member.memberId).match(/^MBR-(\d+)$/);
-
-    if (match) {
-        highestNumber = Math.max(
-            highestNumber,
-            Number(match[1])
+    try {
+        const value = Number(
+            localStorage.getItem(MEMBER_COUNTER_KEY)
         );
-    }
-});
 
-return `MBR-${String(highestNumber + 1).padStart(4, "0")}`;
+        if (Number.isInteger(value) && value > 0) {
+            storedCounter = value;
+        }
+    } catch (error) {
+        console.error("Could not read the member counter:", error);
+    }
+
+    let highestOnMembers = 0;
+
+    members.forEach(member => {
+        const match = String(member.memberId || "")
+            .match(/^MBR-(\d+)$/);
+
+        if (match) {
+            highestOnMembers = Math.max(
+                highestOnMembers,
+                Number(match[1])
+            );
+        }
+    });
+
+    return Math.max(storedCounter, highestOnMembers);
+}
+
+
+function saveMemberCounter(number) {
+    try {
+        localStorage.setItem(MEMBER_COUNTER_KEY, String(number));
+        return true;
+
+    } catch (error) {
+        console.error("Could not save the member counter:", error);
+        return false;
+    }
+}
+
+
+// Keeps the counter at least as high as any number in use.
+// It only ever goes up, never down.
+function syncMemberCounter() {
+    const highest = getHighestMemberNumberInUse();
+
+    if (highest > 0) {
+        saveMemberCounter(highest);
+    }
+}
+
+
+function generateMemberNumber() {
+    const nextNumber = getHighestMemberNumberInUse() + 1;
+
+    return `MBR-${String(nextNumber).padStart(4, "0")}`;
 }
 
 /* =========================================
@@ -2561,6 +2610,7 @@ memberForm.addEventListener("submit", function (event) {
     if (saveMembers(updatedMembers)) {
         resetMemberForm();
         displayMembers();
+        syncMemberCounter();
 
         showMessage(
             memberMessage,
